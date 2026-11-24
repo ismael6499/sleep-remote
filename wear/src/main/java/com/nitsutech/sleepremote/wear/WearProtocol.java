@@ -23,6 +23,7 @@ public final class WearProtocol {
     public static final String PATH_CREATE_ALARM = "/sleepremote/create_alarm";
     public static final String PATH_CREATE_NAP = "/sleepremote/create_nap";
     public static final String PATH_SLEEP_ACTION = "/sleepremote/sleep_action";
+    public static final String PATH_WHITE_NOISE_ACTION = "/sleepremote/wn_action";
 
     public static final String ACTION_START_TRACK = "START_TRACK";
     public static final String ACTION_START_IDEAL = "START_IDEAL";
@@ -30,6 +31,19 @@ public final class WearProtocol {
     public static final String ACTION_SNOOZE = "SNOOZE";
     public static final String ACTION_SKIP_NEXT = "SKIP_NEXT";
     public static final String ACTION_DISMISS = "DISMISS";
+
+    public static final String WN_ACTION_PLAY = "WN_PLAY";
+    public static final String WN_ACTION_PAUSE = "WN_PAUSE";
+    public static final String WN_ACTION_STOP = "WN_STOP";
+    public static final String WN_ACTION_TOGGLE = "WN_TOGGLE";
+    public static final String WN_ACTION_PLAY_PRESET = "WN_PLAY_PRESET";
+    public static final String WN_ACTION_SET_TIMER = "WN_SET_TIMER";
+    public static final String WN_ACTION_CANCEL_TIMER = "WN_CANCEL_TIMER";
+    public static final String WN_ACTION_SET_VOLUME = "WN_SET_VOLUME";
+    public static final String WN_ACTION_ADJUST_VOLUME = "WN_ADJUST_VOLUME";
+    public static final String WN_ACTION_TIMER_NEXT_ALARM = "WN_TIMER_NEXT_ALARM";
+    public static final String WN_ACTION_SET_STOP_ON_DISMISS = "WN_SET_STOP_ON_DISMISS";
+    public static final String WN_ACTION_SET_AUTO_NAP = "WN_SET_AUTO_NAP";
 
     public static final int BIT_MON = 1;
     public static final int BIT_TUE = 2;
@@ -65,6 +79,37 @@ public final class WearProtocol {
         public boolean trackingActive;
         public long syncedAtMs;
         public String phoneName = "";
+
+        public boolean whiteNoiseInstalled;
+        public String whiteNoiseVersion = "";
+        public boolean whiteNoisePlaying;
+        public boolean whiteNoiseHasActiveTracks;
+        public String whiteNoiseSummary = "";
+        public String whiteNoiseActivePresetId = "";
+        public boolean whiteNoiseTimerActive;
+        public long whiteNoiseTimerRemainingMs;
+        public int whiteNoiseMasterVolume = 100;
+        public boolean stopWhiteNoiseOnDismiss;
+        public boolean autoWhiteNoiseOnNap;
+        public String lastWhiteNoisePresetId = "sailing_on_sea";
+        public long nextAlarmTimeMs;
+        public String nextAlarmLabel = "";
+        public List<WhiteNoisePresetDto> whiteNoisePresets = new ArrayList<>();
+    }
+
+    public static class WhiteNoisePresetDto {
+        public String id = "";
+        public String name = "";
+        public boolean custom;
+    }
+
+    public static class WhiteNoiseActionRequest {
+        public String action = "";
+        public String presetId = "";
+        public int minutes;
+        public int volume;
+        public int delta;
+        public boolean enabled;
     }
 
     public static class ToggleAlarmRequest {
@@ -84,6 +129,7 @@ public final class WearProtocol {
     public static class CreateNapRequest {
         public int minutes;
         public String label = "";
+        public boolean withWhiteNoise;
     }
 
     public static class SleepActionRequest {

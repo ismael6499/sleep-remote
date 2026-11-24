@@ -12,6 +12,7 @@ import com.google.android.gms.wearable.Wearable;
 import com.google.gson.Gson;
 import com.nitsutech.sleepremote.data.PrefsManager;
 import com.nitsutech.sleepremote.sleep.SleepAlarmRepository;
+import com.nitsutech.sleepremote.whitenoise.WhiteNoiseController;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -56,8 +57,36 @@ public class WearDataLayerManager {
         state.readPermissionGranted = SleepAlarmRepository.hasSleepReadPermission(context);
         state.overlayPermissionGranted = SleepAlarmRepository.hasOverlayPermission(context);
         state.trackingActive = prefs.isTrackingActive();
+        state.stopWhiteNoiseOnDismiss = prefs.isStopWhiteNoiseOnDismiss();
+        state.autoWhiteNoiseOnNap = prefs.isAutoWhiteNoiseOnNap();
+        state.lastWhiteNoisePresetId = prefs.getLastWhiteNoisePresetId();
         state.syncedAtMs = System.currentTimeMillis();
         state.phoneName = Build.MODEL != null ? Build.MODEL : "Android";
+
+        WearProtocol.AlarmDto nextEnabled = null;
+        if (state.alarms != null) {
+            for (WearProtocol.AlarmDto a : state.alarms) {
+                if (a.enabled) {
+                    nextEnabled = a;
+                    break;
+                }
+            }
+        }
+        if (nextEnabled != null) {
+            state.nextAlarmTimeMs = nextEnabled.alarmTime;
+            String lbl = nextEnabled.label;
+            if ((lbl == null || lbl.isEmpty()) && state.alarmAliases != null) {
+                lbl = state.alarmAliases.get(nextEnabled.id);
+            }
+            state.nextAlarmLabel = lbl != null ? lbl : "";
+            prefs.setArmedNextAlarm(nextEnabled.id, nextEnabled.alarmTime);
+        } else {
+            state.nextAlarmTimeMs = 0L;
+            state.nextAlarmLabel = "";
+            prefs.setArmedNextAlarm(0L, 0L);
+        }
+
+        WhiteNoiseController.populateState(context, state);
         return state;
     }
 

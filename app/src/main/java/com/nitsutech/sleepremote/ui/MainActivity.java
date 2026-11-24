@@ -8,6 +8,8 @@ import android.content.IntentFilter;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.text.InputType;
 import android.text.TextUtils;
@@ -28,6 +30,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.switchmaterial.SwitchMaterial;
 import com.nitsutech.sleepremote.R;
 import com.nitsutech.sleepremote.SleepRemoteApp;
 import com.nitsutech.sleepremote.data.PrefsManager;
@@ -36,6 +39,7 @@ import com.nitsutech.sleepremote.sleep.SleepCommandController;
 import com.nitsutech.sleepremote.sleep.SleepConstants;
 import com.nitsutech.sleepremote.wear.WearDataLayerManager;
 import com.nitsutech.sleepremote.wear.WearProtocol;
+import com.nitsutech.sleepremote.whitenoise.WhiteNoiseController;
 
 import java.text.DateFormat;
 import java.util.Date;
@@ -51,6 +55,7 @@ public class MainActivity extends AppCompatActivity {
     private AlarmsAdapter alarmsAdapter;
 
     private TextView tvSleepStatus;
+    private TextView tvWhiteNoiseStatus;
     private TextView tvReadPermStatus;
     private TextView tvOverlayPermStatus;
     private TextView tvWatchStatus;
@@ -62,7 +67,9 @@ public class MainActivity extends AppCompatActivity {
     private Button btnSnooze15;
     private EditText etNewPreset;
     private ChipGroup cgNapPresets;
+    private SwitchMaterial switchNapAutoWhiteNoise;
     private RecyclerView rvAlarms;
+    private boolean updatingAutoWnSwitch;
 
     private final ActivityResultLauncher<String> readPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
@@ -118,6 +125,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void bindViews() {
         tvSleepStatus = findViewById(R.id.tv_sleep_status);
+        tvWhiteNoiseStatus = findViewById(R.id.tv_white_noise_status);
         tvReadPermStatus = findViewById(R.id.tv_read_perm_status);
         tvOverlayPermStatus = findViewById(R.id.tv_overlay_perm_status);
         tvWatchStatus = findViewById(R.id.tv_watch_status);
@@ -129,6 +137,7 @@ public class MainActivity extends AppCompatActivity {
         btnSnooze15 = findViewById(R.id.btn_snooze_15);
         etNewPreset = findViewById(R.id.et_new_nap_preset);
         cgNapPresets = findViewById(R.id.cg_nap_presets);
+        switchNapAutoWhiteNoise = findViewById(R.id.switch_nap_auto_white_noise);
         rvAlarms = findViewById(R.id.rv_alarms);
 
         alarmsAdapter = new AlarmsAdapter(new AlarmsAdapter.OnAlarmActionListener() {
@@ -198,6 +207,12 @@ public class MainActivity extends AppCompatActivity {
             refreshAndSync();
         });
 
+        switchNapAutoWhiteNoise.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (updatingAutoWnSwitch) return;
+            prefs.setAutoWhiteNoiseOnNap(isChecked);
+            WearDataLayerManager.syncStateAsync(this);
+        });
+
         btnSnooze5.setOnClickListener(v -> updateDefaultSnooze(5));
         btnSnooze10.setOnClickListener(v -> updateDefaultSnooze(10));
         btnSnooze15.setOnClickListener(v -> updateDefaultSnooze(15));
@@ -237,6 +252,25 @@ public class MainActivity extends AppCompatActivity {
                 : getString(R.string.status_sleep_missing));
         tvSleepStatus.setTextColor(ContextCompat.getColor(this,
                 installed ? R.color.sr_success : R.color.sr_danger));
+
+        WearProtocol.StatePayload wnState = new WearProtocol.StatePayload();
+        WhiteNoiseController.populateState(this, wnState);
+        if (wnState.whiteNoiseInstalled) {
+            String playback = wnState.whiteNoisePlaying
+                    ? getString(R.string.status_white_noise_playing, wnState.whiteNoiseSummary)
+                    : getString(R.string.status_white_noise_idle);
+            tvWhiteNoiseStatus.setText(getString(
+                    R.string.status_white_noise_installed, wnState.whiteNoiseVersion, playback));
+            tvWhiteNoiseStatus.setTextColor(ContextCompat.getColor(this, R.color.sr_success));
+        } else {
+            tvWhiteNoiseStatus.setText(R.string.status_white_noise_missing);
+            tvWhiteNoiseStatus.setTextColor(ContextCompat.getColor(this, R.color.sr_text_muted));
+        }
+
+        switchNapAutoWhiteNoise.setVisibility(wnState.whiteNoiseInstalled ? View.VISIBLE : View.GONE);
+        updatingAutoWnSwitch = true;
+        switchNapAutoWhiteNoise.setChecked(prefs.isAutoWhiteNoiseOnNap());
+        updatingAutoWnSwitch = false;
 
         boolean hasRead = SleepAlarmRepository.hasSleepReadPermission(this);
         tvReadPermStatus.setText(hasRead
@@ -289,6 +323,12 @@ public class MainActivity extends AppCompatActivity {
             chip.setOnClickListener(v -> {
                 SleepCommandController.CommandResult res =
                         SleepCommandController.createNapAlarm(this, mins, null);
+                if (res.ok && prefs.isAutoWhiteNoiseOnNap() && WhiteNoiseController.isInstalled(this)) {
+                    new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                        WhiteNoiseController.startOrResumeForNap(getApplicationContext());
+                        WearDataLayerManager.syncStateDelayedAsync(getApplicationContext(), 350);
+                    }, 250);
+                }
                 Toast.makeText(this, res.detail, Toast.LENGTH_SHORT).show();
                 WearDataLayerManager.syncStateDelayedAsync(this, 600);
             });

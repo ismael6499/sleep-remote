@@ -31,6 +31,7 @@
 
     <string name="section_nap_presets">Quick Nap Presets</string>
     <string name="nap_presets_hint">Tap a chip to trigger a quick nap alarm, or tap X to remove. Changes sync automatically to your Watch.</string>
+    <string name="switch_nap_auto_white_noise">Start White Noise with Quick Nap</string>
     <string name="nap_preset_chip_fmt">+%1$dm</string>
     <string name="hint_new_nap_minutes">Minutes (e.g. 25)</string>
     <string name="btn_add">Add</string>
@@ -77,4 +78,26 @@
 
     <string name="err_sleep_not_installed">Sleep as Android is not installed on this phone.</string>
     <string name="err_label_required_for_toggle">Sleep requires a non-empty label to toggle an alarm remotely.</string>
+
+    <string name="label_white_noise_app">White Noise</string>
+    <string name="status_white_noise_installed">Installed (v%1$s) · %2$s</string>
+    <string name="status_white_noise_missing">Not installed (Watch submenu hidden)</string>
+    <string name="status_white_noise_playing">Playing: %1$s</string>
+    <string name="status_white_noise_idle">Ready</string>
+    <string name="err_white_noise_not_installed">White Noise is not installed on this phone.</string>
+    <string name="err_no_enabled_alarm">No enabled alarm found in Sleep as Android.</string>
+
+    <string name="wn_preset_sailing_on_sea">Sailing Ship on Sea</string>
+    <string name="wn_preset_summer_night">Summer Night</string>
+    <string name="wn_preset_in_forest">In Forest</string>
+    <string name="wn_preset_raining_frogs">Raining Frogs</string>
+    <string name="wn_preset_rain">Raining</string>
+    <string name="wn_preset_fireplace">Fireplace</string>
+    <string name="wn_preset_wind_chimes">Wind Chimes</string>
+    <string name="wn_preset_white_noise">White Noise</string>
+    <string name="wn_preset_pink_noise">Pink Noise</string>
+    <string name="wn_preset_brown_noise">Brown Noise</string>
+    <string name="wn_preset_sea_side">Ocean Breeze</string>
+    <string name="wn_preset_deep_focus">Focus &amp; Study</string>
+    <string name="wn_preset_lullaby">Music Box &amp; Lullaby</string>
 </resources>

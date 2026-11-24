@@ -56,6 +56,7 @@ public class WearMainActivity extends AppCompatActivity {
     private static final int SCREEN_NAPS = 2;
     private static final int SCREEN_CREATE = 3;
     private static final int SCREEN_CONTROLS = 4;
+    private static final int SCREEN_WHITE_NOISE = 5;
 
     private static final Gson GSON = new Gson();
 
@@ -69,12 +70,31 @@ public class WearMainActivity extends AppCompatActivity {
     private LinearLayout screenNaps;
     private LinearLayout screenCreate;
     private LinearLayout screenControls;
+    private LinearLayout screenWhiteNoise;
 
     private TextView tvNextAlarm;
     private TextView tvPhoneStatus;
+    private LinearLayout cardHomeWn;
+    private TextView tvHomeWnStatus;
+    private Button btnHomeWnToggle;
     private Button btnOpenAlarms;
+    private Button btnOpenWhiteNoise;
     private LinearLayout llAlarmsList;
     private LinearLayout llNapsList;
+
+    private TextView tvWnStatus;
+    private TextView tvWnTimer;
+    private Button btnWnPlayPause;
+    private TextView tvWnVolume;
+    private HorizontalSliderView sliderWnVolume;
+    private Button btnWnTimerNextAlarm;
+    private Button btnWnStopOnDismiss;
+    private LinearLayout llWnPresets;
+
+    private HorizontalWheelView hwNapCustomMin;
+    private Button btnNapCustomStart;
+    private Button btnNapAutoWhiteNoise;
+    private int customNapMinutes = 25;
 
     private HorizontalWheelView hwCreateHour;
     private HorizontalWheelView hwCreateMin;
@@ -207,12 +227,30 @@ public class WearMainActivity extends AppCompatActivity {
         screenNaps = findViewById(R.id.screen_naps);
         screenCreate = findViewById(R.id.screen_create);
         screenControls = findViewById(R.id.screen_controls);
+        screenWhiteNoise = findViewById(R.id.screen_white_noise);
 
         tvNextAlarm = findViewById(R.id.tv_wear_next_alarm);
         tvPhoneStatus = findViewById(R.id.tv_wear_phone_status);
+        cardHomeWn = findViewById(R.id.card_home_wn);
+        tvHomeWnStatus = findViewById(R.id.tv_home_wn_status);
+        btnHomeWnToggle = findViewById(R.id.btn_home_wn_toggle);
         btnOpenAlarms = findViewById(R.id.btn_wear_open_alarms);
+        btnOpenWhiteNoise = findViewById(R.id.btn_wear_open_white_noise);
         llAlarmsList = findViewById(R.id.ll_wear_alarms_list);
         llNapsList = findViewById(R.id.ll_wear_naps_list);
+
+        tvWnStatus = findViewById(R.id.tv_wn_status);
+        tvWnTimer = findViewById(R.id.tv_wn_timer);
+        btnWnPlayPause = findViewById(R.id.btn_wn_play_pause);
+        tvWnVolume = findViewById(R.id.tv_wn_volume);
+        sliderWnVolume = findViewById(R.id.slider_wn_volume);
+        btnWnTimerNextAlarm = findViewById(R.id.btn_wn_timer_next_alarm);
+        btnWnStopOnDismiss = findViewById(R.id.btn_wn_stop_on_dismiss);
+        llWnPresets = findViewById(R.id.ll_wear_wn_presets);
+
+        hwNapCustomMin = findViewById(R.id.hw_nap_custom_minutes);
+        btnNapCustomStart = findViewById(R.id.btn_nap_custom_start);
+        btnNapAutoWhiteNoise = findViewById(R.id.btn_nap_auto_white_noise);
 
         hwCreateHour = findViewById(R.id.hw_create_hour);
         hwCreateMin = findViewById(R.id.hw_create_min);
@@ -247,6 +285,10 @@ public class WearMainActivity extends AppCompatActivity {
                     if (e1.getRawX() > dp(56)) {
                         return false;
                     }
+                } else if (currentScreen == SCREEN_NAPS && isTouchInsideView(hwNapCustomMin, e1)) {
+                    return false;
+                } else if (currentScreen == SCREEN_WHITE_NOISE && isTouchInsideView(sliderWnVolume, e1)) {
+                    return false;
                 }
                 float dx = e2.getX() - e1.getX();
                 float dy = Math.abs(e2.getY() - e1.getY());
@@ -298,6 +340,7 @@ public class WearMainActivity extends AppCompatActivity {
     private void setupListeners() {
         btnOpenAlarms.setOnClickListener(v -> navigateTo(SCREEN_ALARMS));
         findViewById(R.id.btn_wear_open_naps).setOnClickListener(v -> navigateTo(SCREEN_NAPS));
+        btnOpenWhiteNoise.setOnClickListener(v -> navigateTo(SCREEN_WHITE_NOISE));
         findViewById(R.id.btn_wear_open_create).setOnClickListener(v -> navigateTo(SCREEN_CREATE));
         findViewById(R.id.btn_wear_open_controls).setOnClickListener(v -> navigateTo(SCREEN_CONTROLS));
         findViewById(R.id.btn_wear_sync_now).setOnClickListener(v -> {
@@ -310,6 +353,55 @@ public class WearMainActivity extends AppCompatActivity {
         findViewById(R.id.btn_back_naps).setOnClickListener(v -> navigateBack());
         findViewById(R.id.btn_back_create).setOnClickListener(v -> navigateBack());
         findViewById(R.id.btn_back_controls).setOnClickListener(v -> navigateBack());
+        findViewById(R.id.btn_back_white_noise).setOnClickListener(v -> navigateBack());
+        findViewById(R.id.btn_wn_refresh).setOnClickListener(v -> {
+            WatchHapticHelper.pulseTap(this);
+            WatchDataClient.requestSync(this);
+            Toast.makeText(this, R.string.wear_toast_syncing, Toast.LENGTH_SHORT).show();
+        });
+
+        btnHomeWnToggle.setOnClickListener(v -> toggleWhiteNoisePlayback());
+        findViewById(R.id.btn_home_wn_stop).setOnClickListener(v -> stopWhiteNoisePlayback());
+        btnWnPlayPause.setOnClickListener(v -> toggleWhiteNoisePlayback());
+        findViewById(R.id.btn_wn_stop).setOnClickListener(v -> stopWhiteNoisePlayback());
+
+        sliderWnVolume.setRange(0, 100);
+        sliderWnVolume.setOnSliderChangeListener(new HorizontalSliderView.OnSliderChangeListener() {
+            @Override
+            public void onChanging(int value) {
+                tvWnVolume.setText(getString(R.string.wear_wn_volume_label_fmt, value));
+            }
+
+            @Override
+            public void onCommit(int value) {
+                WatchHapticHelper.pulseTap(WearMainActivity.this);
+                state.whiteNoiseMasterVolume = value;
+                prefs.saveState(state);
+                tvWnVolume.setText(getString(R.string.wear_wn_volume_label_fmt, value));
+                WatchDataClient.setWhiteNoiseVolume(WearMainActivity.this, value);
+            }
+        });
+
+        findViewById(R.id.btn_wn_timer_15).setOnClickListener(v -> setWhiteNoiseTimer(15));
+        findViewById(R.id.btn_wn_timer_30).setOnClickListener(v -> setWhiteNoiseTimer(30));
+        findViewById(R.id.btn_wn_timer_45).setOnClickListener(v -> setWhiteNoiseTimer(45));
+        findViewById(R.id.btn_wn_timer_60).setOnClickListener(v -> setWhiteNoiseTimer(60));
+        findViewById(R.id.btn_wn_timer_off).setOnClickListener(v -> cancelWhiteNoiseTimer());
+        btnWnTimerNextAlarm.setOnClickListener(v -> triggerNextAlarmTimer());
+        btnWnStopOnDismiss.setOnClickListener(v -> toggleStopOnDismiss());
+
+        btnNapAutoWhiteNoise.setOnClickListener(v -> toggleAutoWhiteNoiseOnNap());
+
+        hwNapCustomMin.setRange(1, 180);
+        hwNapCustomMin.setValue(customNapMinutes);
+        hwNapCustomMin.setOnValueChangedListener(val -> {
+            customNapMinutes = val;
+            WatchHapticHelper.pulseTap(this);
+            updateCustomNapButtonText();
+        });
+        btnNapCustomStart.setOnClickListener(v -> {
+            triggerQuickNap(customNapMinutes);
+        });
 
         findViewById(R.id.btn_wear_refresh_alarms).setOnClickListener(v -> {
             WatchHapticHelper.pulseTap(this);
@@ -415,6 +507,10 @@ public class WearMainActivity extends AppCompatActivity {
     }
 
     private void renderCurrentScreen() {
+        if (currentScreen == SCREEN_WHITE_NOISE && !state.whiteNoiseInstalled) {
+            backStack.clear();
+            currentScreen = SCREEN_HOME;
+        }
         swipeRoot.setSwipeable(currentScreen == SCREEN_HOME);
 
         screenHome.setVisibility(currentScreen == SCREEN_HOME ? View.VISIBLE : View.GONE);
@@ -422,6 +518,7 @@ public class WearMainActivity extends AppCompatActivity {
         screenNaps.setVisibility(currentScreen == SCREEN_NAPS ? View.VISIBLE : View.GONE);
         screenCreate.setVisibility(currentScreen == SCREEN_CREATE ? View.VISIBLE : View.GONE);
         screenControls.setVisibility(currentScreen == SCREEN_CONTROLS ? View.VISIBLE : View.GONE);
+        screenWhiteNoise.setVisibility(currentScreen == SCREEN_WHITE_NOISE ? View.VISIBLE : View.GONE);
 
         if (currentScreen == SCREEN_HOME) {
             renderHomeScreen();
@@ -433,6 +530,8 @@ public class WearMainActivity extends AppCompatActivity {
             renderCreateScreen();
         } else if (currentScreen == SCREEN_CONTROLS) {
             renderControlsScreen();
+        } else if (currentScreen == SCREEN_WHITE_NOISE) {
+            renderWhiteNoiseScreen();
         }
     }
 
@@ -496,6 +595,22 @@ public class WearMainActivity extends AppCompatActivity {
         }
 
         btnOpenAlarms.setText(getString(R.string.wear_btn_alarms_count, enabledCount, alarms.size()));
+        btnOpenWhiteNoise.setVisibility(state.whiteNoiseInstalled ? View.VISIBLE : View.GONE);
+
+        boolean showHomeWn = state.whiteNoiseInstalled
+                && (state.whiteNoisePlaying || state.whiteNoiseHasActiveTracks);
+        cardHomeWn.setVisibility(showHomeWn ? View.VISIBLE : View.GONE);
+        if (showHomeWn) {
+            String summary = !TextUtils.isEmpty(state.whiteNoiseSummary)
+                    ? state.whiteNoiseSummary
+                    : getString(R.string.wear_btn_white_noise);
+            tvHomeWnStatus.setText(getString(
+                    state.whiteNoisePlaying ? R.string.wear_wn_home_playing : R.string.wear_wn_home_paused,
+                    summary));
+            btnHomeWnToggle.setText(state.whiteNoisePlaying ? R.string.wear_wn_pause : R.string.wear_wn_play);
+            btnHomeWnToggle.setBackgroundTintList(ContextCompat.getColorStateList(this,
+                    state.whiteNoisePlaying ? R.color.wear_amber : R.color.wear_green));
+        }
     }
 
     private void renderAlarmsScreen() {
@@ -592,6 +707,17 @@ public class WearMainActivity extends AppCompatActivity {
     }
 
     private void renderNapsScreen() {
+        btnNapAutoWhiteNoise.setVisibility(state.whiteNoiseInstalled ? View.VISIBLE : View.GONE);
+        if (state.whiteNoiseInstalled) {
+            btnNapAutoWhiteNoise.setText(state.autoWhiteNoiseOnNap
+                    ? R.string.wear_nap_auto_wn_on
+                    : R.string.wear_nap_auto_wn_off);
+            btnNapAutoWhiteNoise.setBackgroundTintList(ContextCompat.getColorStateList(this,
+                    state.autoWhiteNoiseOnNap ? R.color.wear_teal : R.color.wear_chip_off));
+            btnNapAutoWhiteNoise.setTextColor(ContextCompat.getColor(this,
+                    state.autoWhiteNoiseOnNap ? R.color.wear_bg : R.color.wear_text));
+        }
+
         llNapsList.removeAllViews();
         List<Integer> presets = state.napPresets;
         for (Integer mins : presets) {
@@ -616,15 +742,52 @@ public class WearMainActivity extends AppCompatActivity {
             );
             lp.bottomMargin = dp(8);
             btn.setLayoutParams(lp);
-            btn.setOnClickListener(v -> {
-                WatchHapticHelper.pulseConfirm(this);
-                String label = getString(R.string.nap_alarm_label_fmt, mins);
-                WatchDataClient.createNap(this, mins, label);
-                Toast.makeText(this, getString(R.string.wear_toast_nap_created, mins, wakeStr),
-                        Toast.LENGTH_SHORT).show();
-            });
+            btn.setOnClickListener(v -> triggerQuickNap(mins));
             llNapsList.addView(btn);
         }
+        if (hwNapCustomMin.getValue() != customNapMinutes) {
+            hwNapCustomMin.setValue(customNapMinutes);
+        }
+        updateCustomNapButtonText();
+    }
+
+    private void toggleAutoWhiteNoiseOnNap() {
+        WatchHapticHelper.pulseConfirm(this);
+        boolean next = !state.autoWhiteNoiseOnNap;
+        state.autoWhiteNoiseOnNap = next;
+        prefs.saveState(state);
+        WatchDataClient.setAutoWhiteNoiseOnNap(this, next);
+        Toast.makeText(this,
+                next ? R.string.wear_toast_nap_auto_wn_on : R.string.wear_toast_nap_auto_wn_off,
+                Toast.LENGTH_SHORT).show();
+        renderNapsScreen();
+    }
+
+    private void triggerQuickNap(int mins) {
+        WatchHapticHelper.pulseConfirm(this);
+        Calendar target = Calendar.getInstance();
+        target.add(Calendar.MINUTE, mins);
+        String wakeStr = String.format(Locale.US, "%02d:%02d",
+                target.get(Calendar.HOUR_OF_DAY), target.get(Calendar.MINUTE));
+        String label = getString(R.string.nap_alarm_label_fmt, mins);
+        boolean withWn = state.whiteNoiseInstalled && state.autoWhiteNoiseOnNap;
+        if (withWn) {
+            state.whiteNoisePlaying = true;
+            state.whiteNoiseHasActiveTracks = true;
+            prefs.saveState(state);
+        }
+        WatchDataClient.createNap(this, mins, label, withWn);
+        Toast.makeText(this, getString(
+                withWn ? R.string.wear_toast_nap_created_with_wn : R.string.wear_toast_nap_created,
+                mins, wakeStr), Toast.LENGTH_SHORT).show();
+    }
+
+    private void updateCustomNapButtonText() {
+        Calendar target = Calendar.getInstance();
+        target.add(Calendar.MINUTE, customNapMinutes);
+        String wakeStr = String.format(Locale.US, "%02d:%02d",
+                target.get(Calendar.HOUR_OF_DAY), target.get(Calendar.MINUTE));
+        btnNapCustomStart.setText(getString(R.string.wear_nap_btn_fmt, customNapMinutes, wakeStr));
     }
 
     private boolean isTouchInsideView(View view, MotionEvent ev) {
@@ -664,6 +827,218 @@ public class WearMainActivity extends AppCompatActivity {
     private void renderControlsScreen() {
         int snooze = state.defaultSnoozeMinutes > 0 ? state.defaultSnoozeMinutes : 10;
         btnCtrlSnooze.setText(getString(R.string.wear_ctrl_snooze_fmt, snooze));
+    }
+
+    private void toggleWhiteNoisePlayback() {
+        WatchHapticHelper.pulseConfirm(this);
+        boolean nextPlaying = !state.whiteNoisePlaying;
+        state.whiteNoisePlaying = nextPlaying;
+        if (nextPlaying) {
+            state.whiteNoiseHasActiveTracks = true;
+        }
+        prefs.saveState(state);
+        WatchDataClient.sendWhiteNoiseSimple(this, WearProtocol.WN_ACTION_TOGGLE);
+        Toast.makeText(this,
+                nextPlaying ? R.string.wear_toast_wn_started : R.string.wear_toast_wn_paused,
+                Toast.LENGTH_SHORT).show();
+        renderCurrentScreen();
+    }
+
+    private void stopWhiteNoisePlayback() {
+        WatchHapticHelper.pulseConfirm(this);
+        state.whiteNoisePlaying = false;
+        state.whiteNoiseHasActiveTracks = false;
+        state.whiteNoiseActivePresetId = "";
+        state.whiteNoiseTimerActive = false;
+        state.whiteNoiseTimerRemainingMs = 0L;
+        prefs.saveState(state);
+        WatchDataClient.sendWhiteNoiseSimple(this, WearProtocol.WN_ACTION_STOP);
+        Toast.makeText(this, R.string.wear_toast_wn_stopped, Toast.LENGTH_SHORT).show();
+        renderCurrentScreen();
+    }
+
+    private void setWhiteNoiseTimer(int minutes) {
+        WatchHapticHelper.pulseConfirm(this);
+        state.whiteNoiseTimerActive = true;
+        state.whiteNoiseTimerRemainingMs = minutes * 60_000L;
+        prefs.saveState(state);
+        WatchDataClient.setWhiteNoiseTimer(this, minutes);
+        Toast.makeText(this, getString(R.string.wear_toast_wn_timer_set, minutes), Toast.LENGTH_SHORT).show();
+        renderWhiteNoiseScreen();
+    }
+
+    private void triggerNextAlarmTimer() {
+        long nextMs = resolveNextEnabledAlarmMillis();
+        if (nextMs <= 0) {
+            WatchHapticHelper.pulseTap(this);
+            Toast.makeText(this, R.string.wear_wn_timer_no_alarm, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        int mins = (int) Math.max(1, Math.min(720, Math.round((nextMs - System.currentTimeMillis()) / 60_000.0)));
+        WatchHapticHelper.pulseConfirm(this);
+        state.whiteNoiseTimerActive = true;
+        state.whiteNoiseTimerRemainingMs = mins * 60_000L;
+        prefs.saveState(state);
+        WatchDataClient.setWhiteNoiseTimerFromNextAlarm(this);
+        Toast.makeText(this, getString(R.string.wear_toast_wn_timer_set, mins), Toast.LENGTH_SHORT).show();
+        renderWhiteNoiseScreen();
+    }
+
+    private void toggleStopOnDismiss() {
+        WatchHapticHelper.pulseConfirm(this);
+        boolean next = !state.stopWhiteNoiseOnDismiss;
+        state.stopWhiteNoiseOnDismiss = next;
+        prefs.saveState(state);
+        WatchDataClient.setStopWhiteNoiseOnDismiss(this, next);
+        Toast.makeText(this,
+                next ? R.string.wear_toast_wn_stop_dismiss_on : R.string.wear_toast_wn_stop_dismiss_off,
+                Toast.LENGTH_SHORT).show();
+        renderWhiteNoiseScreen();
+    }
+
+    private long resolveNextEnabledAlarmMillis() {
+        long nowMs = System.currentTimeMillis();
+        long best = 0L;
+        if (state.alarms != null) {
+            for (WearProtocol.AlarmDto a : state.alarms) {
+                if (!a.enabled) continue;
+                long candidate = WearProtocol.computeNextAlarmMillis(a.hour, a.minutes, a.daysOfWeek, nowMs);
+                if (best == 0L || candidate < best) {
+                    best = candidate;
+                }
+            }
+        }
+        if (best > nowMs) return best;
+        return state.nextAlarmTimeMs > nowMs ? state.nextAlarmTimeMs : 0L;
+    }
+
+    private void cancelWhiteNoiseTimer() {
+        WatchHapticHelper.pulseTap(this);
+        state.whiteNoiseTimerActive = false;
+        state.whiteNoiseTimerRemainingMs = 0L;
+        prefs.saveState(state);
+        WatchDataClient.sendWhiteNoiseSimple(this, WearProtocol.WN_ACTION_CANCEL_TIMER);
+        Toast.makeText(this, R.string.wear_toast_wn_timer_off, Toast.LENGTH_SHORT).show();
+        renderWhiteNoiseScreen();
+    }
+
+    private void renderWhiteNoiseScreen() {
+        String summary = !TextUtils.isEmpty(state.whiteNoiseSummary)
+                ? state.whiteNoiseSummary
+                : getString(R.string.wear_wn_status_stopped);
+
+        if (state.whiteNoisePlaying) {
+            tvWnStatus.setText(getString(R.string.wear_wn_status_playing, summary));
+            tvWnStatus.setTextColor(ContextCompat.getColor(this, R.color.wear_teal));
+        } else if (state.whiteNoiseHasActiveTracks) {
+            tvWnStatus.setText(getString(R.string.wear_wn_status_paused, summary));
+            tvWnStatus.setTextColor(ContextCompat.getColor(this, R.color.wear_amber));
+        } else {
+            tvWnStatus.setText(R.string.wear_wn_status_stopped);
+            tvWnStatus.setTextColor(ContextCompat.getColor(this, R.color.wear_text_muted));
+        }
+
+        if (state.whiteNoiseTimerActive && state.whiteNoiseTimerRemainingMs > 0) {
+            int minsLeft = (int) Math.ceil(state.whiteNoiseTimerRemainingMs / 60_000.0);
+            tvWnTimer.setText(getString(R.string.wear_wn_timer_fmt, Math.max(1, minsLeft)));
+            tvWnTimer.setTextColor(ContextCompat.getColor(this, R.color.wear_teal));
+        } else {
+            tvWnTimer.setText(R.string.wear_wn_timer_off);
+            tvWnTimer.setTextColor(ContextCompat.getColor(this, R.color.wear_text_muted));
+        }
+
+        btnWnPlayPause.setText(state.whiteNoisePlaying ? R.string.wear_wn_pause : R.string.wear_wn_play);
+        btnWnPlayPause.setBackgroundTintList(ContextCompat.getColorStateList(this,
+                state.whiteNoisePlaying ? R.color.wear_amber : R.color.wear_green));
+
+        tvWnVolume.setText(getString(R.string.wear_wn_volume_label_fmt, state.whiteNoiseMasterVolume));
+        if (!sliderWnVolume.isDragging()) {
+            sliderWnVolume.setValue(state.whiteNoiseMasterVolume);
+        }
+
+        long nextMs = resolveNextEnabledAlarmMillis();
+        if (nextMs > 0) {
+            Calendar cal = Calendar.getInstance();
+            cal.setTimeInMillis(nextMs);
+            String timeStr = String.format(Locale.US, "%02d:%02d",
+                    cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE));
+            int mins = (int) Math.max(1, Math.min(720, Math.round((nextMs - System.currentTimeMillis()) / 60_000.0)));
+            btnWnTimerNextAlarm.setText(getString(R.string.wear_wn_timer_next_alarm_fmt, timeStr, mins));
+            btnWnTimerNextAlarm.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.wear_primary));
+            btnWnTimerNextAlarm.setTextColor(ContextCompat.getColor(this, R.color.wear_text));
+        } else {
+            btnWnTimerNextAlarm.setText(R.string.wear_wn_timer_no_alarm);
+            btnWnTimerNextAlarm.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.wear_chip_off));
+            btnWnTimerNextAlarm.setTextColor(ContextCompat.getColor(this, R.color.wear_text_muted));
+        }
+
+        btnWnStopOnDismiss.setText(state.stopWhiteNoiseOnDismiss
+                ? R.string.wear_wn_stop_dismiss_on
+                : R.string.wear_wn_stop_dismiss_off);
+        btnWnStopOnDismiss.setBackgroundTintList(ContextCompat.getColorStateList(this,
+                state.stopWhiteNoiseOnDismiss ? R.color.wear_teal : R.color.wear_chip_off));
+        btnWnStopOnDismiss.setTextColor(ContextCompat.getColor(this,
+                state.stopWhiteNoiseOnDismiss ? R.color.wear_bg : R.color.wear_text));
+
+        llWnPresets.removeAllViews();
+        List<WearProtocol.WhiteNoisePresetDto> presets = state.whiteNoisePresets;
+        if (presets == null || presets.isEmpty()) {
+            TextView empty = new TextView(this);
+            empty.setText(R.string.wear_wn_presets_empty);
+            empty.setTextColor(ContextCompat.getColor(this, R.color.wear_text_muted));
+            empty.setGravity(Gravity.CENTER);
+            empty.setTextSize(12f);
+            empty.setPadding(8, 12, 8, 12);
+            llWnPresets.addView(empty);
+            return;
+        }
+
+        for (WearProtocol.WhiteNoisePresetDto preset : presets) {
+            boolean isActive = state.whiteNoisePlaying
+                    && !TextUtils.isEmpty(state.whiteNoiseActivePresetId)
+                    && state.whiteNoiseActivePresetId.equals(preset.id);
+
+            String label = preset.custom
+                    ? getString(R.string.wear_wn_preset_custom_fmt, preset.name)
+                    : preset.name;
+            if (isActive) {
+                label = getString(R.string.wear_wn_preset_active_fmt, label);
+            }
+
+            AppCompatButton btn = new AppCompatButton(this);
+            btn.setText(label);
+            btn.setTextColor(ContextCompat.getColor(this,
+                    isActive ? R.color.wear_bg : R.color.wear_text));
+            btn.setBackgroundResource(R.drawable.bg_wear_pill);
+            btn.setBackgroundTintList(ContextCompat.getColorStateList(this,
+                    isActive ? R.color.wear_teal : R.color.wear_primary));
+            btn.setStateListAnimator(null);
+            btn.setAllCaps(false);
+            btn.setTextSize(13f);
+            btn.setTypeface(null, android.graphics.Typeface.BOLD);
+            btn.setMaxLines(1);
+            btn.setEllipsize(TextUtils.TruncateAt.END);
+            btn.setPadding(dp(12), 0, dp(12), 0);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    dp(44)
+            );
+            lp.bottomMargin = dp(8);
+            btn.setLayoutParams(lp);
+            btn.setOnClickListener(v -> {
+                WatchHapticHelper.pulseConfirm(this);
+                state.whiteNoisePlaying = true;
+                state.whiteNoiseHasActiveTracks = true;
+                state.whiteNoiseActivePresetId = preset.id;
+                state.whiteNoiseSummary = preset.name;
+                prefs.saveState(state);
+                WatchDataClient.playWhiteNoisePreset(this, preset.id);
+                Toast.makeText(this, getString(R.string.wear_toast_wn_preset, preset.name),
+                        Toast.LENGTH_SHORT).show();
+                renderWhiteNoiseScreen();
+            });
+            llWnPresets.addView(btn);
+        }
     }
 
     private void styleDayBtn(Button btn, boolean active) {

@@ -28,6 +28,11 @@ public class PrefsManager {
     private static final String KEY_SNOOZE_MINUTES = "default_snooze_minutes";
     private static final String KEY_LAST_SYNC_MS = "last_sync_ms";
     private static final String KEY_TRACKING_ACTIVE = "tracking_active";
+    private static final String KEY_STOP_WN_ON_DISMISS = "stop_wn_on_dismiss";
+    private static final String KEY_AUTO_WN_ON_NAP = "auto_wn_on_nap";
+    private static final String KEY_LAST_WN_PRESET_ID = "last_wn_preset_id";
+    private static final String KEY_ARMED_ALARM_ID = "armed_next_alarm_id";
+    private static final String KEY_ARMED_ALARM_TIME = "armed_next_alarm_time";
 
     private static final List<Integer> DEFAULT_NAPS = Arrays.asList(20, 30, 45, 60, 90);
     private static final Gson GSON = new Gson();
@@ -108,6 +113,47 @@ public class PrefsManager {
 
     public void setTrackingActive(boolean active) {
         prefs.edit().putBoolean(KEY_TRACKING_ACTIVE, active).apply();
+    }
+
+    public boolean isStopWhiteNoiseOnDismiss() {
+        return prefs.getBoolean(KEY_STOP_WN_ON_DISMISS, false);
+    }
+
+    public void setStopWhiteNoiseOnDismiss(boolean enabled) {
+        prefs.edit().putBoolean(KEY_STOP_WN_ON_DISMISS, enabled).apply();
+    }
+
+    public boolean isAutoWhiteNoiseOnNap() {
+        return prefs.getBoolean(KEY_AUTO_WN_ON_NAP, false);
+    }
+
+    public void setAutoWhiteNoiseOnNap(boolean enabled) {
+        prefs.edit().putBoolean(KEY_AUTO_WN_ON_NAP, enabled).apply();
+    }
+
+    public String getLastWhiteNoisePresetId() {
+        String id = prefs.getString(KEY_LAST_WN_PRESET_ID, "sailing_on_sea");
+        return (id == null || id.trim().isEmpty()) ? "sailing_on_sea" : id;
+    }
+
+    public void setLastWhiteNoisePresetId(String presetId) {
+        if (presetId == null || presetId.trim().isEmpty()) return;
+        prefs.edit().putString(KEY_LAST_WN_PRESET_ID, presetId.trim()).apply();
+    }
+
+    public long getArmedAlarmId() {
+        return prefs.getLong(KEY_ARMED_ALARM_ID, 0L);
+    }
+
+    public long getArmedAlarmTimeMs() {
+        return prefs.getLong(KEY_ARMED_ALARM_TIME, 0L);
+    }
+
+    public void setArmedNextAlarm(long alarmId, long alarmTimeMs) {
+        prefs.edit()
+                .putLong(KEY_ARMED_ALARM_ID, alarmId)
+                .putLong(KEY_ARMED_ALARM_TIME, alarmTimeMs)
+                .apply();
     }
 
     public synchronized int nextAlarmTagId() {

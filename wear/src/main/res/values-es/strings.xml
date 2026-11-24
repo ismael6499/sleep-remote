@@ -8,6 +8,10 @@
     <string name="tile_stop_sleep">Frenar Sueño</string>
     <string name="tile_skip_next">Saltear Próx.</string>
     <string name="tile_tracking_active">Tracking Activo</string>
+    <string name="tile_wn_play">▶ Ruido</string>
+    <string name="tile_wn_pause">⏸ Ruido</string>
+    <string name="tile_wn_stop">⏹ Frenar</string>
+    <string name="tile_wn_sailing">⛵ Barco</string>
 
     <string name="wear_no_active_alarms">Sin alarmas activas</string>
     <string name="wear_next_alarm_fmt">Próx: %1$s · %2$s</string>
@@ -20,6 +24,7 @@
     <string name="wear_btn_alarms">Alarmas</string>
     <string name="wear_btn_alarms_count">Alarmas (%1$d/%2$d)</string>
     <string name="wear_btn_naps">Siestas Rápidas</string>
+    <string name="wear_btn_white_noise">White Noise</string>
     <string name="wear_btn_create_alarm">Nueva Alarma</string>
     <string name="wear_btn_sleep_controls">Controles de Sueño</string>
     <string name="wear_btn_sync_now">Sincronizar</string>
@@ -41,8 +46,14 @@
     <string name="wear_vibrate_off">Vibración: OFF</string>
 
     <string name="wear_nap_btn_fmt">+%1$d min → %2$s</string>
+    <string name="wear_nap_custom_title">Siesta Personalizada (deslizá ← →)</string>
+    <string name="wear_nap_auto_wn_on">White Noise con siesta: ON</string>
+    <string name="wear_nap_auto_wn_off">White Noise con siesta: OFF</string>
     <string name="nap_alarm_label_fmt">Siesta %1$dm</string>
     <string name="wear_toast_nap_created">Siesta +%1$dm para las %2$s</string>
+    <string name="wear_toast_nap_created_with_wn">Siesta +%1$dm (%2$s) + White Noise</string>
+    <string name="wear_toast_nap_auto_wn_on">White Noise iniciará con la siesta</string>
+    <string name="wear_toast_nap_auto_wn_off">White Noise con siesta OFF</string>
 
     <string name="symbol_colon">:</string>
     <string name="wear_now_prefix">Ahora:</string>
@@ -89,4 +100,40 @@
     <string name="wear_toast_snoozed">Posponer enviado</string>
     <string name="wear_toast_skipped">Próxima alarma salteada</string>
     <string name="wear_toast_dismissed">Descartar enviado</string>
+
+    <string name="wear_title_white_noise">White Noise</string>
+    <string name="wear_wn_home_playing">White Noise: %1$s</string>
+    <string name="wear_wn_home_paused">En pausa: %1$s</string>
+    <string name="wear_wn_play">Play</string>
+    <string name="wear_wn_pause">Pausar</string>
+    <string name="wear_wn_stop">Detener</string>
+    <string name="wear_wn_status_playing">Sonando: %1$s</string>
+    <string name="wear_wn_status_paused">Pausado: %1$s</string>
+    <string name="wear_wn_status_stopped">Detenido</string>
+    <string name="wear_wn_timer_fmt">Apagado suave: %1$dm</string>
+    <string name="wear_wn_timer_off">Timer: Apagado</string>
+    <string name="wear_wn_volume_label">Volumen del Celular</string>
+    <string name="wear_wn_volume_label_fmt">Volumen del Celular: %1$d%%</string>
+    <string name="wear_wn_timer_label">Timer con Fade-Out</string>
+    <string name="wear_wn_timer_15m">15m</string>
+    <string name="wear_wn_timer_30m">30m</string>
+    <string name="wear_wn_timer_45m">45m</string>
+    <string name="wear_wn_timer_60m">60m</string>
+    <string name="wear_wn_timer_btn_off">Off</string>
+    <string name="wear_wn_timer_next_alarm_fmt">Usar próx. alarma (%1$s · %2$dm)</string>
+    <string name="wear_wn_timer_no_alarm">Sin alarma activa</string>
+    <string name="wear_wn_stop_dismiss_on">Frenar al descartar alarma: ON</string>
+    <string name="wear_wn_stop_dismiss_off">Frenar al descartar alarma: OFF</string>
+    <string name="wear_wn_presets_header">Presets</string>
+    <string name="wear_wn_presets_empty">Sincronizá para cargar presets</string>
+    <string name="wear_wn_preset_active_fmt">▶ %1$s</string>
+    <string name="wear_wn_preset_custom_fmt">%1$s ★</string>
+    <string name="wear_toast_wn_started">White Noise iniciado</string>
+    <string name="wear_toast_wn_paused">White Noise en pausa</string>
+    <string name="wear_toast_wn_stopped">White Noise detenido</string>
+    <string name="wear_toast_wn_preset">Iniciando: %1$s</string>
+    <string name="wear_toast_wn_timer_set">Apagado suave en %1$dm</string>
+    <string name="wear_toast_wn_timer_off">Timer desactivado</string>
+    <string name="wear_toast_wn_stop_dismiss_on">Se frenará al descartar la alarma</string>
+    <string name="wear_toast_wn_stop_dismiss_off">Frenar al descartar: OFF</string>
 </resources>

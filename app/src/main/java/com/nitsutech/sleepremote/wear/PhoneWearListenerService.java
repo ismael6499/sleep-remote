@@ -1,11 +1,16 @@
 package com.nitsutech.sleepremote.wear;
 
+import android.os.Handler;
+import android.os.Looper;
+
 import androidx.annotation.NonNull;
 
 import com.google.android.gms.wearable.MessageEvent;
 import com.google.android.gms.wearable.WearableListenerService;
 import com.google.gson.Gson;
+import com.nitsutech.sleepremote.data.PrefsManager;
 import com.nitsutech.sleepremote.sleep.SleepCommandController;
+import com.nitsutech.sleepremote.whitenoise.WhiteNoiseController;
 
 import java.nio.charset.StandardCharsets;
 
@@ -55,6 +60,13 @@ public class PhoneWearListenerService extends WearableListenerService {
             if (req != null) {
                 SleepCommandController.CommandResult res =
                         SleepCommandController.createNapAlarm(this, req.minutes, req.label);
+                boolean autoWn = req.withWhiteNoise || new PrefsManager(this).isAutoWhiteNoiseOnNap();
+                if (res.ok && autoWn && WhiteNoiseController.isInstalled(this)) {
+                    new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                        WhiteNoiseController.startOrResumeForNap(getApplicationContext());
+                        WearDataLayerManager.syncStateDelayedAsync(getApplicationContext(), 350);
+                    }, 250);
+                }
                 WearDataLayerManager.sendActionResultAsync(this, res.ok, path, res.detail);
                 WearDataLayerManager.syncStateDelayedAsync(this, 600);
                 WearDataLayerManager.syncStateDelayedAsync(this, 1500);
@@ -70,6 +82,23 @@ public class PhoneWearListenerService extends WearableListenerService {
                 WearDataLayerManager.sendActionResultAsync(this, res.ok, req.action, res.detail);
                 WearDataLayerManager.syncStateDelayedAsync(this, 500);
                 WearDataLayerManager.syncStateDelayedAsync(this, 1400);
+            }
+            return;
+        }
+
+        if (WearProtocol.PATH_WHITE_NOISE_ACTION.equals(path)) {
+            WearProtocol.WhiteNoiseActionRequest req = GSON.fromJson(json, WearProtocol.WhiteNoiseActionRequest.class);
+            if (req != null) {
+                SleepCommandController.CommandResult res =
+                        WhiteNoiseController.executeAction(this, req);
+                WearDataLayerManager.sendActionResultAsync(this, res.ok, req.action, res.detail);
+                if (WearProtocol.WN_ACTION_ADJUST_VOLUME.equals(req.action)
+                        || WearProtocol.WN_ACTION_SET_VOLUME.equals(req.action)) {
+                    WearDataLayerManager.syncStateAsync(this);
+                } else {
+                    WearDataLayerManager.syncStateDelayedAsync(this, 250);
+                    WearDataLayerManager.syncStateDelayedAsync(this, 850);
+                }
             }
         }
     }

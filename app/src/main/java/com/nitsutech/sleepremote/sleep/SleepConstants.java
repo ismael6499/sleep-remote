@@ -38,6 +38,8 @@ public final class SleepConstants {
             "com.urbandroid.sleep.alarmclock.SKIP_NEXT_ALARM_ACTION";
     public static final String ACTION_ALARM_DISMISS_CAPTCHA =
             "com.urbandroid.sleep.alarmclock.ALARM_DISMISS_CAPTCHA";
+    public static final String ACTION_ALARM_ALERT_DISMISS =
+            "com.urbandroid.sleep.alarmclock.ALARM_ALERT_DISMISS";
 
     public static final String COL_ID = "_id";
     public static final String COL_HOUR = "hour";

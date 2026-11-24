@@ -10,6 +10,7 @@
 
     <queries>
         <package android:name="com.urbandroid.sleep" />
+        <package android:name="com.agustin.whitenoise" />
         <intent>
             <action android:name="android.intent.action.SET_ALARM" />
         </intent>
@@ -47,6 +48,22 @@
                     android:scheme="wear" />
             </intent-filter>
         </service>
+
+        <receiver
+            android:name=".whitenoise.WhiteNoiseStateReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.agustin.whitenoise.STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".sleep.SleepDismissReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.urbandroid.sleep.alarmclock.ALARM_ALERT_DISMISS" />
+            </intent-filter>
+        </receiver>
 
     </application>
 

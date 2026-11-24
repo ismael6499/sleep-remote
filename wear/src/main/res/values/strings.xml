@@ -8,6 +8,10 @@
     <string name="tile_stop_sleep">Stop Sleep</string>
     <string name="tile_skip_next">Skip Next</string>
     <string name="tile_tracking_active">Tracking Active</string>
+    <string name="tile_wn_play">▶ Noise</string>
+    <string name="tile_wn_pause">⏸ Noise</string>
+    <string name="tile_wn_stop">⏹ Stop</string>
+    <string name="tile_wn_sailing">⛵ Sailing</string>
 
     <string name="wear_no_active_alarms">No active alarms</string>
     <string name="wear_next_alarm_fmt">Next: %1$s · %2$s</string>
@@ -20,6 +24,7 @@
     <string name="wear_btn_alarms">Alarms</string>
     <string name="wear_btn_alarms_count">Alarms (%1$d/%2$d)</string>
     <string name="wear_btn_naps">Quick Naps</string>
+    <string name="wear_btn_white_noise">White Noise</string>
     <string name="wear_btn_create_alarm">New Alarm</string>
     <string name="wear_btn_sleep_controls">Sleep Controls</string>
     <string name="wear_btn_sync_now">Sync Now</string>
@@ -41,8 +46,14 @@
     <string name="wear_vibrate_off">Vibration: OFF</string>
 
     <string name="wear_nap_btn_fmt">+%1$d min → %2$s</string>
+    <string name="wear_nap_custom_title">Custom Nap (slide ← →)</string>
+    <string name="wear_nap_auto_wn_on">White Noise with nap: ON</string>
+    <string name="wear_nap_auto_wn_off">White Noise with nap: OFF</string>
     <string name="nap_alarm_label_fmt">Nap %1$dm</string>
     <string name="wear_toast_nap_created">Nap +%1$dm set for %2$s</string>
+    <string name="wear_toast_nap_created_with_wn">Nap +%1$dm (%2$s) + White Noise</string>
+    <string name="wear_toast_nap_auto_wn_on">White Noise will start with nap</string>
+    <string name="wear_toast_nap_auto_wn_off">White Noise with nap OFF</string>
 
     <string name="symbol_colon">:</string>
     <string name="wear_now_prefix">Now:</string>
@@ -89,4 +100,40 @@
     <string name="wear_toast_snoozed">Snooze sent</string>
     <string name="wear_toast_skipped">Next alarm skipped</string>
     <string name="wear_toast_dismissed">Dismiss sent</string>
+
+    <string name="wear_title_white_noise">White Noise</string>
+    <string name="wear_wn_home_playing">White Noise: %1$s</string>
+    <string name="wear_wn_home_paused">Paused: %1$s</string>
+    <string name="wear_wn_play">Play</string>
+    <string name="wear_wn_pause">Pause</string>
+    <string name="wear_wn_stop">Stop</string>
+    <string name="wear_wn_status_playing">Playing: %1$s</string>
+    <string name="wear_wn_status_paused">Paused: %1$s</string>
+    <string name="wear_wn_status_stopped">Stopped</string>
+    <string name="wear_wn_timer_fmt">Fade-out timer: %1$dm left</string>
+    <string name="wear_wn_timer_off">Timer: Off</string>
+    <string name="wear_wn_volume_label">Phone Media Volume</string>
+    <string name="wear_wn_volume_label_fmt">Phone Volume: %1$d%%</string>
+    <string name="wear_wn_timer_label">Auto Fade-out Timer</string>
+    <string name="wear_wn_timer_15m">15m</string>
+    <string name="wear_wn_timer_30m">30m</string>
+    <string name="wear_wn_timer_45m">45m</string>
+    <string name="wear_wn_timer_60m">60m</string>
+    <string name="wear_wn_timer_btn_off">Off</string>
+    <string name="wear_wn_timer_next_alarm_fmt">Use next alarm (%1$s · %2$dm)</string>
+    <string name="wear_wn_timer_no_alarm">No enabled alarm</string>
+    <string name="wear_wn_stop_dismiss_on">Stop on alarm dismiss: ON</string>
+    <string name="wear_wn_stop_dismiss_off">Stop on alarm dismiss: OFF</string>
+    <string name="wear_wn_presets_header">Presets</string>
+    <string name="wear_wn_presets_empty">Sync phone to load presets</string>
+    <string name="wear_wn_preset_active_fmt">▶ %1$s</string>
+    <string name="wear_wn_preset_custom_fmt">%1$s ★</string>
+    <string name="wear_toast_wn_started">White Noise playing</string>
+    <string name="wear_toast_wn_paused">White Noise paused</string>
+    <string name="wear_toast_wn_stopped">White Noise stopped</string>
+    <string name="wear_toast_wn_preset">Starting: %1$s</string>
+    <string name="wear_toast_wn_timer_set">Fade-out timer: %1$dm</string>
+    <string name="wear_toast_wn_timer_off">Timer disabled</string>
+    <string name="wear_toast_wn_stop_dismiss_on">Will stop when alarm dismissed</string>
+    <string name="wear_toast_wn_stop_dismiss_off">Stop on alarm dismiss OFF</string>
 </resources>

@@ -9,6 +9,7 @@ import android.text.TextUtils;
 import com.nitsutech.sleepremote.R;
 import com.nitsutech.sleepremote.data.PrefsManager;
 import com.nitsutech.sleepremote.wear.WearProtocol;
+import com.nitsutech.sleepremote.whitenoise.WhiteNoiseController;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -137,6 +138,9 @@ public class SleepCommandController {
             intent.setAction(SleepConstants.ACTION_SKIP_NEXT_ALARM);
         } else if (WearProtocol.ACTION_DISMISS.equals(action)) {
             intent.setAction(SleepConstants.ACTION_ALARM_DISMISS_CAPTCHA);
+            if (prefs.isStopWhiteNoiseOnDismiss()) {
+                WhiteNoiseController.stopPlayback(context);
+            }
         } else {
             return new CommandResult(false, "Unknown action: " + action);
         }

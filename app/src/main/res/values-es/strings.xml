@@ -31,6 +31,7 @@
 
     <string name="section_nap_presets">Presets de Siesta Rápida</string>
     <string name="nap_presets_hint">Tocá un chip para crear una siesta rápida, o la X para quitarlo. Los cambios se sincronizan con tu reloj.</string>
+    <string name="switch_nap_auto_white_noise">Iniciar White Noise con Siesta Rápida</string>
     <string name="nap_preset_chip_fmt">+%1$dm</string>
     <string name="hint_new_nap_minutes">Minutos (ej. 25)</string>
     <string name="btn_add">Agregar</string>
@@ -77,4 +78,26 @@
 
     <string name="err_sleep_not_installed">Sleep as Android no está instalado en este celular.</string>
     <string name="err_label_required_for_toggle">Sleep requiere una etiqueta no vacía para prender o apagar una alarma remotamente.</string>
+
+    <string name="label_white_noise_app">White Noise</string>
+    <string name="status_white_noise_installed">Instalado (v%1$s) · %2$s</string>
+    <string name="status_white_noise_missing">No instalado (submenú oculto en el reloj)</string>
+    <string name="status_white_noise_playing">Sonando: %1$s</string>
+    <string name="status_white_noise_idle">Listo</string>
+    <string name="err_white_noise_not_installed">White Noise no está instalado en este celular.</string>
+    <string name="err_no_enabled_alarm">No hay ninguna alarma activa en Sleep as Android.</string>
+
+    <string name="wn_preset_sailing_on_sea">Barco en el Mar</string>
+    <string name="wn_preset_summer_night">Noche de Verano</string>
+    <string name="wn_preset_in_forest">En el Bosque</string>
+    <string name="wn_preset_raining_frogs">Lluvia y Ranas</string>
+    <string name="wn_preset_rain">Lluvia y Tormenta</string>
+    <string name="wn_preset_fireplace">Chimenea</string>
+    <string name="wn_preset_wind_chimes">Campanillas de Viento</string>
+    <string name="wn_preset_white_noise">Ruido Blanco</string>
+    <string name="wn_preset_pink_noise">Ruido Rosa</string>
+    <string name="wn_preset_brown_noise">Ruido Marrón</string>
+    <string name="wn_preset_sea_side">Brisa del Océano</string>
+    <string name="wn_preset_deep_focus">Concentración y Estudio</string>
+    <string name="wn_preset_lullaby">Caja de Música y Cuna</string>
 </resources>

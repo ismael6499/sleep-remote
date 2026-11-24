@@ -48,9 +48,14 @@ public class WatchDataClient {
     }
 
     public static void createNap(Context context, int minutes, String label) {
+        createNap(context, minutes, label, false);
+    }
+
+    public static void createNap(Context context, int minutes, String label, boolean withWhiteNoise) {
         WearProtocol.CreateNapRequest req = new WearProtocol.CreateNapRequest();
         req.minutes = minutes;
         req.label = label != null ? label : "";
+        req.withWhiteNoise = withWhiteNoise;
         sendToPhoneAsync(context, WearProtocol.PATH_CREATE_NAP, GSON.toJson(req).getBytes(StandardCharsets.UTF_8));
     }
 
@@ -59,6 +64,56 @@ public class WatchDataClient {
         req.action = action;
         req.snoozeMinutes = snoozeMinutes;
         sendToPhoneAsync(context, WearProtocol.PATH_SLEEP_ACTION, GSON.toJson(req).getBytes(StandardCharsets.UTF_8));
+    }
+
+    public static void sendWhiteNoiseSimple(Context context, String action) {
+        sendWhiteNoiseAction(context, action, "", 0, 0, 0);
+    }
+
+    public static void playWhiteNoisePreset(Context context, String presetId) {
+        sendWhiteNoiseAction(context, WearProtocol.WN_ACTION_PLAY_PRESET, presetId, 0, 0, 0);
+    }
+
+    public static void setWhiteNoiseTimer(Context context, int minutes) {
+        sendWhiteNoiseAction(context, WearProtocol.WN_ACTION_SET_TIMER, "", minutes, 0, 0);
+    }
+
+    public static void adjustWhiteNoiseVolume(Context context, int delta) {
+        sendWhiteNoiseAction(context, WearProtocol.WN_ACTION_ADJUST_VOLUME, "", 0, 0, delta, false);
+    }
+
+    public static void setWhiteNoiseVolume(Context context, int volume) {
+        sendWhiteNoiseAction(context, WearProtocol.WN_ACTION_SET_VOLUME, "", 0, volume, 0, false);
+    }
+
+    public static void setWhiteNoiseTimerFromNextAlarm(Context context) {
+        sendWhiteNoiseAction(context, WearProtocol.WN_ACTION_TIMER_NEXT_ALARM, "", 0, 0, 0, false);
+    }
+
+    public static void setStopWhiteNoiseOnDismiss(Context context, boolean enabled) {
+        sendWhiteNoiseAction(context, WearProtocol.WN_ACTION_SET_STOP_ON_DISMISS, "", 0, 0, 0, enabled);
+    }
+
+    public static void setAutoWhiteNoiseOnNap(Context context, boolean enabled) {
+        sendWhiteNoiseAction(context, WearProtocol.WN_ACTION_SET_AUTO_NAP, "", 0, 0, 0, enabled);
+    }
+
+    public static void sendWhiteNoiseAction(
+            Context context, String action, String presetId, int minutes, int volume, int delta) {
+        sendWhiteNoiseAction(context, action, presetId, minutes, volume, delta, false);
+    }
+
+    public static void sendWhiteNoiseAction(
+            Context context, String action, String presetId, int minutes, int volume, int delta, boolean enabled) {
+        WearProtocol.WhiteNoiseActionRequest req = new WearProtocol.WhiteNoiseActionRequest();
+        req.action = action != null ? action : "";
+        req.presetId = presetId != null ? presetId : "";
+        req.minutes = minutes;
+        req.volume = volume;
+        req.delta = delta;
+        req.enabled = enabled;
+        sendToPhoneAsync(context, WearProtocol.PATH_WHITE_NOISE_ACTION,
+                GSON.toJson(req).getBytes(StandardCharsets.UTF_8));
     }
 
     private static void sendToPhoneAsync(Context context, String path, byte[] data) {

@@ -36,6 +36,8 @@ public class SleepRemoteTileService extends TileService {
     private static final String ID_NAP_2 = "id_nap_2";
     private static final String ID_TRACK_TOGGLE = "id_track_toggle";
     private static final String ID_SKIP_NEXT = "id_skip_next";
+    private static final String ID_WN_TOGGLE = "id_wn_toggle";
+    private static final String ID_WN_SECONDARY = "id_wn_secondary";
 
     @NonNull
     @Override
@@ -69,14 +71,39 @@ public class SleepRemoteTileService extends TileService {
         } else if (ID_SKIP_NEXT.equals(clicked)) {
             WatchDataClient.sendSleepAction(this, WearProtocol.ACTION_SKIP_NEXT, state.defaultSnoozeMinutes);
             WatchHapticHelper.pulseConfirm(this);
+        } else if (ID_WN_TOGGLE.equals(clicked)) {
+            boolean nextPlaying = !state.whiteNoisePlaying;
+            state.whiteNoisePlaying = nextPlaying;
+            if (nextPlaying) {
+                state.whiteNoiseHasActiveTracks = true;
+            }
+            prefs.saveState(state);
+            WatchDataClient.sendWhiteNoiseSimple(this, WearProtocol.WN_ACTION_TOGGLE);
+            WatchHapticHelper.pulseConfirm(this);
+        } else if (ID_WN_SECONDARY.equals(clicked)) {
+            if (state.whiteNoisePlaying || state.whiteNoiseHasActiveTracks) {
+                state.whiteNoisePlaying = false;
+                state.whiteNoiseHasActiveTracks = false;
+                state.whiteNoiseActivePresetId = "";
+                prefs.saveState(state);
+                WatchDataClient.sendWhiteNoiseSimple(this, WearProtocol.WN_ACTION_STOP);
+            } else {
+                state.whiteNoisePlaying = true;
+                state.whiteNoiseHasActiveTracks = true;
+                state.whiteNoiseActivePresetId = "sailing_on_sea";
+                prefs.saveState(state);
+                WatchDataClient.playWhiteNoisePreset(this, "sailing_on_sea");
+            }
+            WatchHapticHelper.pulseConfirm(this);
         }
 
         String headerText = buildHeaderSummary(state);
+        float rowGap = state.whiteNoiseInstalled ? 4f : 6f;
 
-        LayoutElementBuilders.Column root = new LayoutElementBuilders.Column.Builder()
+        LayoutElementBuilders.Column.Builder rootBuilder = new LayoutElementBuilders.Column.Builder()
                 .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
                 .addContent(buildHeaderText(headerText, state.trackingActive))
-                .addContent(spacer(6f))
+                .addContent(spacer(rowGap))
                 .addContent(new LayoutElementBuilders.Row.Builder()
                         .addContent(buildTileButton(
                                 ID_NAP_1,
@@ -90,7 +117,7 @@ public class SleepRemoteTileService extends TileService {
                                 0xFF00838F
                         ))
                         .build())
-                .addContent(spacer(6f))
+                .addContent(spacer(rowGap))
                 .addContent(new LayoutElementBuilders.Row.Builder()
                         .addContent(buildTileButton(
                                 ID_TRACK_TOGGLE,
@@ -105,8 +132,33 @@ public class SleepRemoteTileService extends TileService {
                                 getString(R.string.tile_skip_next),
                                 0xFF37474F
                         ))
-                        .build())
-                .addContent(spacer(6f))
+                        .build());
+
+        if (state.whiteNoiseInstalled) {
+            boolean wnActive = state.whiteNoisePlaying || state.whiteNoiseHasActiveTracks;
+            rootBuilder
+                    .addContent(spacer(rowGap))
+                    .addContent(new LayoutElementBuilders.Row.Builder()
+                            .addContent(buildTileButton(
+                                    ID_WN_TOGGLE,
+                                    state.whiteNoisePlaying
+                                            ? getString(R.string.tile_wn_pause)
+                                            : getString(R.string.tile_wn_play),
+                                    state.whiteNoisePlaying ? 0xFFEF6C00 : 0xFF00695C
+                            ))
+                            .addContent(hSpacer(6f))
+                            .addContent(buildTileButton(
+                                    ID_WN_SECONDARY,
+                                    wnActive
+                                            ? getString(R.string.tile_wn_stop)
+                                            : getString(R.string.tile_wn_sailing),
+                                    wnActive ? 0xFFC62828 : 0xFF1565C0
+                            ))
+                            .build());
+        }
+
+        LayoutElementBuilders.Column root = rootBuilder
+                .addContent(spacer(rowGap))
                 .addContent(buildOpenAppChip())
                 .build();
 
