@@ -45,4 +45,18 @@ public class WearProtocolTest {
         assertTrue(tonight < tomorrowMorning);
         assertTrue(tomorrowMorning < saturday);
     }
+
+    @Test
+    public void normalizeTargetMode_keepsValidAndFallsBackToBoth() {
+        assertEquals(WearProtocol.TARGET_WATCH_ONLY,
+                WearProtocol.normalizeTargetMode(WearProtocol.TARGET_WATCH_ONLY));
+        assertEquals(WearProtocol.TARGET_WATCH_AND_PHONE,
+                WearProtocol.normalizeTargetMode(WearProtocol.TARGET_WATCH_AND_PHONE));
+        assertEquals(WearProtocol.TARGET_PHONE_ONLY,
+                WearProtocol.normalizeTargetMode(WearProtocol.TARGET_PHONE_ONLY));
+        assertEquals(WearProtocol.TARGET_WATCH_AND_PHONE,
+                WearProtocol.normalizeTargetMode(99));
+        assertEquals(WearProtocol.TARGET_WATCH_AND_PHONE,
+                WearProtocol.normalizeTargetMode(-1));
+    }
 }

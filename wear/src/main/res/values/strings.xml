@@ -28,6 +28,7 @@
     <string name="wear_btn_create_alarm">New Alarm</string>
     <string name="wear_btn_sleep_controls">Sleep Controls</string>
     <string name="wear_btn_sync_now">Sync Now</string>
+    <string name="wear_btn_alarm_perms">Allow Full-Screen Alarms</string>
     <string name="wear_btn_back">Back</string>
     <string name="wear_btn_refresh">Refresh</string>
 
@@ -44,6 +45,23 @@
     <string name="wear_state_off">OFF</string>
     <string name="wear_vibrate_on">Vibration: ON</string>
     <string name="wear_vibrate_off">Vibration: OFF</string>
+    <string name="wear_sound_on">Watch sound: ON</string>
+    <string name="wear_sound_off">Watch sound: OFF</string>
+    <string name="wear_target_label">Alarm on:</string>
+    <string name="wear_target_watch">Watch</string>
+    <string name="wear_target_both">Both</string>
+    <string name="wear_target_phone">Phone</string>
+    <string name="wear_badge_watch_only">Watch</string>
+    <string name="wear_badge_watch_linked">Watch + Phone</string>
+    <string name="wear_section_watch_alarms">Watch Alarms</string>
+    <string name="wear_section_phone_alarms">Phone Alarms (Sleep)</string>
+    <string name="wear_btn_delete">Delete</string>
+    <string name="wear_btn_dismiss">Dismiss</string>
+    <string name="default_watch_alarm_label">Watch Alarm</string>
+    <string name="wear_alarm_channel_name">Watch Alarms</string>
+    <string name="wear_alarm_channel_desc">Local alarms ringing on your watch</string>
+    <string name="wear_alarm_ringing_notif">Alarm ringing</string>
+    <string name="wear_ring_time_placeholder">00:00</string>
 
     <string name="wear_nap_btn_fmt">+%1$d min → %2$s</string>
     <string name="wear_nap_custom_title">Custom Nap (slide ← →)</string>
@@ -52,8 +70,8 @@
     <string name="nap_alarm_label_fmt">Nap %1$dm</string>
     <string name="wear_toast_nap_created">Nap +%1$dm set for %2$s</string>
     <string name="wear_toast_nap_created_with_wn">Nap +%1$dm (%2$s) + White Noise</string>
-    <string name="wear_toast_nap_auto_wn_on">White Noise will start with nap</string>
-    <string name="wear_toast_nap_auto_wn_off">White Noise with nap OFF</string>
+    <string name="wear_toast_nap_created_watch">Watch nap +%1$dm set for %2$s</string>
+    <string name="wear_toast_nap_created_watch_wn">Watch nap +%1$dm (%2$s) + White Noise</string>
 
     <string name="symbol_colon">:</string>
     <string name="wear_now_prefix">Now:</string>
@@ -84,6 +102,8 @@
     <string name="wear_cancel">Cancel</string>
     <string name="wear_btn_save_alarm">Create Alarm</string>
     <string name="wear_toast_alarm_created">Alarm set for %1$s</string>
+    <string name="wear_toast_alarm_created_watch">Watch alarm set for %1$s</string>
+    <string name="wear_toast_alarm_created_both">Watch + Phone alarm set for %1$s</string>
 
     <string name="wear_ctrl_start_track">Start Tracking</string>
     <string name="wear_ctrl_start_ideal">Start + Ideal Alarm</string>

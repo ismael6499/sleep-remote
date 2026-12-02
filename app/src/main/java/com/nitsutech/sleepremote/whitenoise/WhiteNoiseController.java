@@ -272,6 +272,14 @@ public final class WhiteNoiseController {
             new PrefsManager(context).setAutoWhiteNoiseOnNap(req.enabled);
             return new SleepCommandController.CommandResult(true, req.enabled ? "ON" : "OFF");
         }
+        if (WearProtocol.WN_ACTION_START_FOR_NAP.equals(req.action)) {
+            if (!isInstalled(context)) {
+                return new SleepCommandController.CommandResult(
+                        false, context.getString(R.string.err_white_noise_not_installed));
+            }
+            startOrResumeForNap(context);
+            return new SleepCommandController.CommandResult(true, "OK");
+        }
 
         if (!isInstalled(context)) {
             return new SleepCommandController.CommandResult(

@@ -44,6 +44,18 @@ public final class WearProtocol {
     public static final String WN_ACTION_TIMER_NEXT_ALARM = "WN_TIMER_NEXT_ALARM";
     public static final String WN_ACTION_SET_STOP_ON_DISMISS = "WN_SET_STOP_ON_DISMISS";
     public static final String WN_ACTION_SET_AUTO_NAP = "WN_SET_AUTO_NAP";
+    public static final String WN_ACTION_START_FOR_NAP = "WN_START_FOR_NAP";
+
+    public static final int TARGET_WATCH_ONLY = 0;
+    public static final int TARGET_WATCH_AND_PHONE = 1;
+    public static final int TARGET_PHONE_ONLY = 2;
+
+    public static int normalizeTargetMode(int mode) {
+        if (mode == TARGET_WATCH_ONLY || mode == TARGET_WATCH_AND_PHONE || mode == TARGET_PHONE_ONLY) {
+            return mode;
+        }
+        return TARGET_WATCH_AND_PHONE;
+    }
 
     public static final int BIT_MON = 1;
     public static final int BIT_TUE = 2;
@@ -65,6 +77,18 @@ public final class WearProtocol {
         public String label = "";
         public long alarmTime;
         public int smartPeriodMinutes;
+    }
+
+    public static class WatchAlarmDto {
+        public long id;
+        public int hour;
+        public int minutes;
+        public int daysOfWeek;
+        public boolean enabled = true;
+        public boolean vibrate = true;
+        public boolean sound = true;
+        public boolean linkedToPhone;
+        public String label = "";
     }
 
     public static class StatePayload {

@@ -1,12 +1,17 @@
 package com.nitsutech.sleepremote.ui;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
+import android.app.NotificationManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.text.InputType;
 import android.text.TextUtils;
 import android.view.GestureDetector;
@@ -30,6 +35,8 @@ import androidx.wear.widget.SwipeDismissFrameLayout;
 
 import com.google.gson.Gson;
 import com.nitsutech.sleepremote.R;
+import com.nitsutech.sleepremote.alarm.WatchAlarmScheduler;
+import com.nitsutech.sleepremote.alarm.WatchAlarmService;
 import com.nitsutech.sleepremote.service.WatchWearListenerService;
 import com.nitsutech.sleepremote.wear.WatchDataClient;
 import com.nitsutech.sleepremote.wear.WatchHapticHelper;
@@ -77,6 +84,7 @@ public class WearMainActivity extends AppCompatActivity {
     private LinearLayout cardHomeWn;
     private TextView tvHomeWnStatus;
     private Button btnHomeWnToggle;
+    private Button btnAlarmPerms;
     private Button btnOpenAlarms;
     private Button btnOpenWhiteNoise;
     private LinearLayout llAlarmsList;
@@ -94,6 +102,9 @@ public class WearMainActivity extends AppCompatActivity {
     private HorizontalWheelView hwNapCustomMin;
     private Button btnNapCustomStart;
     private Button btnNapAutoWhiteNoise;
+    private Button btnNapTargetWatch;
+    private Button btnNapTargetBoth;
+    private Button btnNapTargetPhone;
     private int customNapMinutes = 25;
 
     private HorizontalWheelView hwCreateHour;
@@ -106,7 +117,11 @@ public class WearMainActivity extends AppCompatActivity {
     private Button btnDayFri;
     private Button btnDaySat;
     private Button btnDaySun;
+    private Button btnCreateTargetWatch;
+    private Button btnCreateTargetBoth;
+    private Button btnCreateTargetPhone;
     private Button btnCreateVibrate;
+    private Button btnCreateWatchSound;
     private Button btnCtrlSnooze;
 
     private GestureDetector backSwipeDetector;
@@ -117,6 +132,7 @@ public class WearMainActivity extends AppCompatActivity {
     private int createMinute = 0;
     private int createDaysMask = 0;
     private boolean createVibrate = true;
+    private boolean createWatchSound = true;
     private String createLabel = "";
 
     private final BroadcastReceiver syncReceiver = new BroadcastReceiver() {
@@ -183,6 +199,9 @@ public class WearMainActivity extends AppCompatActivity {
         state = prefs.getState();
         renderCurrentScreen();
         WatchDataClient.requestSync(this);
+        if (WatchAlarmService.isRinging()) {
+            startActivity(WatchAlarmService.buildActiveRingIntent(this));
+        }
         if (mainScroll != null) {
             mainScroll.requestFocus();
         }
@@ -234,6 +253,7 @@ public class WearMainActivity extends AppCompatActivity {
         cardHomeWn = findViewById(R.id.card_home_wn);
         tvHomeWnStatus = findViewById(R.id.tv_home_wn_status);
         btnHomeWnToggle = findViewById(R.id.btn_home_wn_toggle);
+        btnAlarmPerms = findViewById(R.id.btn_wear_alarm_perms);
         btnOpenAlarms = findViewById(R.id.btn_wear_open_alarms);
         btnOpenWhiteNoise = findViewById(R.id.btn_wear_open_white_noise);
         llAlarmsList = findViewById(R.id.ll_wear_alarms_list);
@@ -251,6 +271,9 @@ public class WearMainActivity extends AppCompatActivity {
         hwNapCustomMin = findViewById(R.id.hw_nap_custom_minutes);
         btnNapCustomStart = findViewById(R.id.btn_nap_custom_start);
         btnNapAutoWhiteNoise = findViewById(R.id.btn_nap_auto_white_noise);
+        btnNapTargetWatch = findViewById(R.id.btn_nap_target_watch);
+        btnNapTargetBoth = findViewById(R.id.btn_nap_target_both);
+        btnNapTargetPhone = findViewById(R.id.btn_nap_target_phone);
 
         hwCreateHour = findViewById(R.id.hw_create_hour);
         hwCreateMin = findViewById(R.id.hw_create_min);
@@ -262,7 +285,11 @@ public class WearMainActivity extends AppCompatActivity {
         btnDayFri = findViewById(R.id.btn_day_fri);
         btnDaySat = findViewById(R.id.btn_day_sat);
         btnDaySun = findViewById(R.id.btn_day_sun);
+        btnCreateTargetWatch = findViewById(R.id.btn_create_target_watch);
+        btnCreateTargetBoth = findViewById(R.id.btn_create_target_both);
+        btnCreateTargetPhone = findViewById(R.id.btn_create_target_phone);
         btnCreateVibrate = findViewById(R.id.btn_create_vibrate);
+        btnCreateWatchSound = findViewById(R.id.btn_create_watch_sound);
         btnCtrlSnooze = findViewById(R.id.btn_ctrl_snooze);
     }
 
@@ -338,6 +365,7 @@ public class WearMainActivity extends AppCompatActivity {
     }
 
     private void setupListeners() {
+        btnAlarmPerms.setOnClickListener(v -> requestMissingWatchAlarmPermission());
         btnOpenAlarms.setOnClickListener(v -> navigateTo(SCREEN_ALARMS));
         findViewById(R.id.btn_wear_open_naps).setOnClickListener(v -> navigateTo(SCREEN_NAPS));
         btnOpenWhiteNoise.setOnClickListener(v -> navigateTo(SCREEN_WHITE_NOISE));
@@ -391,6 +419,7 @@ public class WearMainActivity extends AppCompatActivity {
         btnWnStopOnDismiss.setOnClickListener(v -> toggleStopOnDismiss());
 
         btnNapAutoWhiteNoise.setOnClickListener(v -> toggleAutoWhiteNoiseOnNap());
+        bindTargetSelector(btnNapTargetWatch, btnNapTargetBoth, btnNapTargetPhone);
 
         hwNapCustomMin.setRange(1, 180);
         hwNapCustomMin.setValue(customNapMinutes);
@@ -436,18 +465,41 @@ public class WearMainActivity extends AppCompatActivity {
         findViewById(R.id.btn_lbl_wake).setOnClickListener(v -> setCreateLabel(getString(R.string.preset_label_wake)));
         findViewById(R.id.btn_lbl_custom).setOnClickListener(v -> showLabelInputDialog());
 
+        bindTargetSelector(btnCreateTargetWatch, btnCreateTargetBoth, btnCreateTargetPhone);
+
         btnCreateVibrate.setOnClickListener(v -> {
             WatchHapticHelper.pulseTap(this);
             createVibrate = !createVibrate;
             renderCreateScreen();
         });
 
+        btnCreateWatchSound.setOnClickListener(v -> {
+            WatchHapticHelper.pulseTap(this);
+            createWatchSound = !createWatchSound;
+            renderCreateScreen();
+        });
+
         findViewById(R.id.btn_create_save).setOnClickListener(v -> {
             WatchHapticHelper.pulseConfirm(this);
-            WatchDataClient.createAlarm(
-                    this, createHour, createMinute, createLabel, createDaysMask, createVibrate);
+            int targetMode = prefs.getAlarmTargetMode();
+            boolean onWatch = targetMode != WearProtocol.TARGET_PHONE_ONLY;
+            boolean onPhone = targetMode != WearProtocol.TARGET_WATCH_ONLY;
+            if (onWatch) {
+                ensureNotificationPermissionIfNeeded();
+                WatchAlarmScheduler.createAndSchedule(
+                        this, createHour, createMinute, createDaysMask,
+                        createVibrate, createWatchSound, onPhone, createLabel);
+                WatchWearListenerService.notifyStateRefreshed(this);
+            }
+            if (onPhone) {
+                WatchDataClient.createAlarm(
+                        this, createHour, createMinute, createLabel, createDaysMask, createVibrate);
+            }
             String timeStr = String.format(Locale.US, "%02d:%02d", createHour, createMinute);
-            Toast.makeText(this, getString(R.string.wear_toast_alarm_created, timeStr), Toast.LENGTH_SHORT).show();
+            int toastRes = onWatch && onPhone
+                    ? R.string.wear_toast_alarm_created_both
+                    : (onWatch ? R.string.wear_toast_alarm_created_watch : R.string.wear_toast_alarm_created);
+            Toast.makeText(this, getString(toastRes, timeStr), Toast.LENGTH_SHORT).show();
             navigateBack();
         });
 
@@ -561,22 +613,56 @@ public class WearMainActivity extends AppCompatActivity {
         return getString(R.string.alarm_default_id_fmt, alarm.id);
     }
 
+    private List<WearProtocol.WatchAlarmDto> getSortedWatchAlarms() {
+        List<WearProtocol.WatchAlarmDto> alarms = prefs.getWatchAlarms();
+        final long nowMs = System.currentTimeMillis();
+        alarms.sort(Comparator
+                .comparing((WearProtocol.WatchAlarmDto a) -> !a.enabled)
+                .thenComparingLong(a -> WearProtocol.computeNextAlarmMillis(
+                        a.hour, a.minutes, a.daysOfWeek, nowMs))
+                .thenComparingLong(a -> a.id));
+        return alarms;
+    }
+
+    private String resolveWatchAlarmLabel(WearProtocol.WatchAlarmDto alarm) {
+        return !TextUtils.isEmpty(alarm.label)
+                ? alarm.label
+                : getString(R.string.default_watch_alarm_label);
+    }
+
     private void renderHomeScreen() {
-        List<WearProtocol.AlarmDto> alarms = getSortedAlarms();
+        List<WearProtocol.AlarmDto> phoneAlarms = getSortedAlarms();
+        List<WearProtocol.WatchAlarmDto> watchAlarms = getSortedWatchAlarms();
+        final long nowMs = System.currentTimeMillis();
+
         int enabledCount = 0;
-        WearProtocol.AlarmDto nextEnabled = null;
-        for (WearProtocol.AlarmDto a : alarms) {
-            if (a.enabled) {
-                enabledCount++;
-                if (nextEnabled == null) {
-                    nextEnabled = a;
-                }
+        long bestTriggerMs = Long.MAX_VALUE;
+        String bestTime = null;
+        String bestLabel = null;
+
+        for (WearProtocol.AlarmDto a : phoneAlarms) {
+            if (!a.enabled) continue;
+            enabledCount++;
+            long triggerMs = WearProtocol.computeNextAlarmMillis(a.hour, a.minutes, a.daysOfWeek, nowMs);
+            if (triggerMs < bestTriggerMs) {
+                bestTriggerMs = triggerMs;
+                bestTime = String.format(Locale.US, "%02d:%02d", a.hour, a.minutes);
+                bestLabel = resolveDisplayLabel(a);
+            }
+        }
+        for (WearProtocol.WatchAlarmDto w : watchAlarms) {
+            if (!w.enabled) continue;
+            enabledCount++;
+            long triggerMs = WearProtocol.computeNextAlarmMillis(w.hour, w.minutes, w.daysOfWeek, nowMs);
+            if (triggerMs < bestTriggerMs) {
+                bestTriggerMs = triggerMs;
+                bestTime = String.format(Locale.US, "%02d:%02d", w.hour, w.minutes);
+                bestLabel = resolveWatchAlarmLabel(w);
             }
         }
 
-        if (nextEnabled != null) {
-            String time = String.format(Locale.US, "%02d:%02d", nextEnabled.hour, nextEnabled.minutes);
-            tvNextAlarm.setText(getString(R.string.wear_next_alarm_fmt, time, resolveDisplayLabel(nextEnabled)));
+        if (bestTime != null) {
+            tvNextAlarm.setText(getString(R.string.wear_next_alarm_fmt, bestTime, bestLabel));
         } else {
             tvNextAlarm.setText(R.string.wear_no_active_alarms);
         }
@@ -594,7 +680,9 @@ public class WearMainActivity extends AppCompatActivity {
             tvPhoneStatus.setText(R.string.wear_status_waiting_sync);
         }
 
-        btnOpenAlarms.setText(getString(R.string.wear_btn_alarms_count, enabledCount, alarms.size()));
+        int totalCount = phoneAlarms.size() + watchAlarms.size();
+        btnAlarmPerms.setVisibility(hasMissingWatchAlarmPermission() ? View.VISIBLE : View.GONE);
+        btnOpenAlarms.setText(getString(R.string.wear_btn_alarms_count, enabledCount, totalCount));
         btnOpenWhiteNoise.setVisibility(state.whiteNoiseInstalled ? View.VISIBLE : View.GONE);
 
         boolean showHomeWn = state.whiteNoiseInstalled
@@ -615,9 +703,10 @@ public class WearMainActivity extends AppCompatActivity {
 
     private void renderAlarmsScreen() {
         llAlarmsList.removeAllViews();
-        List<WearProtocol.AlarmDto> alarms = getSortedAlarms();
+        List<WearProtocol.WatchAlarmDto> watchAlarms = getSortedWatchAlarms();
+        List<WearProtocol.AlarmDto> phoneAlarms = getSortedAlarms();
 
-        if (alarms.isEmpty()) {
+        if (watchAlarms.isEmpty() && phoneAlarms.isEmpty()) {
             TextView empty = new TextView(this);
             empty.setText(!state.readPermissionGranted && state.syncedAtMs > 0
                     ? R.string.wear_alarms_need_perm
@@ -630,80 +719,172 @@ public class WearMainActivity extends AppCompatActivity {
             return;
         }
 
-        int padH = dp(12);
-        int padV = dp(10);
-        for (WearProtocol.AlarmDto alarm : alarms) {
-            LinearLayout card = new LinearLayout(this);
-            card.setOrientation(LinearLayout.HORIZONTAL);
-            card.setGravity(Gravity.CENTER_VERTICAL);
-            card.setBackgroundResource(R.drawable.bg_wear_card);
-            card.setPadding(padH, padV, padH, padV);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-            );
-            lp.bottomMargin = dp(8);
-            card.setLayoutParams(lp);
-
-            LinearLayout left = new LinearLayout(this);
-            left.setOrientation(LinearLayout.VERTICAL);
-            LinearLayout.LayoutParams leftLp = new LinearLayout.LayoutParams(
-                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
-            );
-            left.setLayoutParams(leftLp);
-
-            TextView tvTime = new TextView(this);
-            tvTime.setText(String.format(Locale.US, "%02d:%02d", alarm.hour, alarm.minutes));
-            tvTime.setTextColor(ContextCompat.getColor(this,
-                    alarm.enabled ? R.color.wear_text : R.color.wear_text_muted));
-            tvTime.setTextSize(18f);
-            tvTime.setTypeface(null, android.graphics.Typeface.BOLD);
-
-            TextView tvLbl = new TextView(this);
-            tvLbl.setText(resolveDisplayLabel(alarm));
-            tvLbl.setTextColor(ContextCompat.getColor(this,
-                    alarm.enabled ? R.color.wear_teal : R.color.wear_text_muted));
-            tvLbl.setTextSize(12f);
-
-            String daysMeta = formatDaysCompact(alarm.daysOfWeek);
-            if (alarm.smartPeriodMinutes > 0) {
-                daysMeta = daysMeta + " · " + getString(R.string.wear_smart_period_fmt, alarm.smartPeriodMinutes);
+        if (!watchAlarms.isEmpty()) {
+            addAlarmsSectionHeader(R.string.wear_section_watch_alarms);
+            for (WearProtocol.WatchAlarmDto wAlarm : watchAlarms) {
+                addWatchAlarmCard(wAlarm);
             }
-            TextView tvDays = new TextView(this);
-            tvDays.setText(daysMeta);
-            tvDays.setTextColor(ContextCompat.getColor(this, R.color.wear_text_muted));
-            tvDays.setTextSize(11f);
-
-            left.addView(tvTime);
-            left.addView(tvLbl);
-            left.addView(tvDays);
-
-            TextView tvBadge = new TextView(this);
-            tvBadge.setText(alarm.enabled ? R.string.wear_state_on : R.string.wear_state_off);
-            tvBadge.setTextColor(ContextCompat.getColor(this,
-                    alarm.enabled ? R.color.wear_bg : R.color.wear_text_muted));
-            tvBadge.setBackgroundResource(R.drawable.bg_wear_chip);
-            tvBadge.setBackgroundTintList(ContextCompat.getColorStateList(this,
-                    alarm.enabled ? R.color.wear_teal : R.color.wear_chip_off));
-            tvBadge.setTextSize(11f);
-            tvBadge.setTypeface(null, android.graphics.Typeface.BOLD);
-            tvBadge.setGravity(Gravity.CENTER);
-            tvBadge.setPadding(dp(12), dp(6), dp(12), dp(6));
-
-            card.addView(left);
-            card.addView(tvBadge);
-
-            card.setOnClickListener(v -> {
-                WatchHapticHelper.pulseConfirm(this);
-                boolean target = !alarm.enabled;
-                alarm.enabled = target;
-                prefs.saveState(state);
-                WatchDataClient.toggleAlarm(this, alarm.id, alarm.label, target);
-                renderAlarmsScreen();
-            });
-
-            llAlarmsList.addView(card);
         }
+
+        if (!phoneAlarms.isEmpty()) {
+            if (!watchAlarms.isEmpty()) {
+                addAlarmsSectionHeader(R.string.wear_section_phone_alarms);
+            }
+            for (WearProtocol.AlarmDto alarm : phoneAlarms) {
+                addPhoneAlarmCard(alarm);
+            }
+        }
+    }
+
+    private void addAlarmsSectionHeader(int stringResId) {
+        TextView header = new TextView(this);
+        header.setText(stringResId);
+        header.setTextColor(ContextCompat.getColor(this, R.color.wear_teal));
+        header.setTextSize(11f);
+        header.setTypeface(null, android.graphics.Typeface.BOLD);
+        header.setPadding(dp(4), dp(4), dp(4), dp(6));
+        llAlarmsList.addView(header);
+    }
+
+    private void addWatchAlarmCard(WearProtocol.WatchAlarmDto alarm) {
+        LinearLayout card = buildBaseAlarmCard();
+        String timeText = String.format(Locale.US, "%02d:%02d", alarm.hour, alarm.minutes);
+        String sourceTag = getString(alarm.linkedToPhone
+                ? R.string.wear_badge_watch_linked
+                : R.string.wear_badge_watch_only);
+        String meta = formatDaysCompact(alarm.daysOfWeek) + " · " + sourceTag;
+        LinearLayout left = buildAlarmCardLeft(timeText, resolveWatchAlarmLabel(alarm), meta, alarm.enabled);
+
+        LinearLayout right = new LinearLayout(this);
+        right.setOrientation(LinearLayout.VERTICAL);
+        right.setGravity(Gravity.END);
+
+        TextView tvBadge = buildStateBadge(alarm.enabled);
+        TextView tvDelete = new TextView(this);
+        tvDelete.setText(R.string.wear_btn_delete);
+        tvDelete.setTextColor(ContextCompat.getColor(this, R.color.wear_text));
+        tvDelete.setBackgroundResource(R.drawable.bg_wear_chip);
+        tvDelete.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.wear_red));
+        tvDelete.setTextSize(10f);
+        tvDelete.setTypeface(null, android.graphics.Typeface.BOLD);
+        tvDelete.setGravity(Gravity.CENTER);
+        tvDelete.setPadding(dp(8), dp(4), dp(8), dp(4));
+        LinearLayout.LayoutParams delLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        delLp.topMargin = dp(6);
+        tvDelete.setLayoutParams(delLp);
+        tvDelete.setOnClickListener(v -> {
+            WatchHapticHelper.pulseTap(this);
+            WatchAlarmScheduler.deleteAlarm(this, alarm.id);
+            WatchWearListenerService.notifyStateRefreshed(this);
+            renderAlarmsScreen();
+        });
+
+        right.addView(tvBadge);
+        right.addView(tvDelete);
+        card.addView(left);
+        card.addView(right);
+
+        card.setOnClickListener(v -> {
+            WatchHapticHelper.pulseConfirm(this);
+            boolean target = !alarm.enabled;
+            if (target) {
+                ensureNotificationPermissionIfNeeded();
+            }
+            WatchAlarmScheduler.setEnabled(this, alarm.id, target);
+            WatchWearListenerService.notifyStateRefreshed(this);
+            renderAlarmsScreen();
+        });
+
+        llAlarmsList.addView(card);
+    }
+
+    private void addPhoneAlarmCard(WearProtocol.AlarmDto alarm) {
+        LinearLayout card = buildBaseAlarmCard();
+        String timeText = String.format(Locale.US, "%02d:%02d", alarm.hour, alarm.minutes);
+        String daysMeta = formatDaysCompact(alarm.daysOfWeek);
+        if (alarm.smartPeriodMinutes > 0) {
+            daysMeta = daysMeta + " · " + getString(R.string.wear_smart_period_fmt, alarm.smartPeriodMinutes);
+        }
+        LinearLayout left = buildAlarmCardLeft(timeText, resolveDisplayLabel(alarm), daysMeta, alarm.enabled);
+        TextView tvBadge = buildStateBadge(alarm.enabled);
+
+        card.addView(left);
+        card.addView(tvBadge);
+
+        card.setOnClickListener(v -> {
+            WatchHapticHelper.pulseConfirm(this);
+            boolean target = !alarm.enabled;
+            alarm.enabled = target;
+            prefs.saveState(state);
+            WatchDataClient.toggleAlarm(this, alarm.id, alarm.label, target);
+            renderAlarmsScreen();
+        });
+
+        llAlarmsList.addView(card);
+    }
+
+    private LinearLayout buildBaseAlarmCard() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setBackgroundResource(R.drawable.bg_wear_card);
+        card.setPadding(dp(12), dp(10), dp(12), dp(10));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        lp.bottomMargin = dp(8);
+        card.setLayoutParams(lp);
+        return card;
+    }
+
+    private LinearLayout buildAlarmCardLeft(String timeText, String labelText, String metaText, boolean enabled) {
+        LinearLayout left = new LinearLayout(this);
+        left.setOrientation(LinearLayout.VERTICAL);
+        left.setLayoutParams(new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
+        ));
+
+        TextView tvTime = new TextView(this);
+        tvTime.setText(timeText);
+        tvTime.setTextColor(ContextCompat.getColor(this,
+                enabled ? R.color.wear_text : R.color.wear_text_muted));
+        tvTime.setTextSize(18f);
+        tvTime.setTypeface(null, android.graphics.Typeface.BOLD);
+
+        TextView tvLbl = new TextView(this);
+        tvLbl.setText(labelText);
+        tvLbl.setTextColor(ContextCompat.getColor(this,
+                enabled ? R.color.wear_teal : R.color.wear_text_muted));
+        tvLbl.setTextSize(12f);
+
+        TextView tvDays = new TextView(this);
+        tvDays.setText(metaText);
+        tvDays.setTextColor(ContextCompat.getColor(this, R.color.wear_text_muted));
+        tvDays.setTextSize(11f);
+
+        left.addView(tvTime);
+        left.addView(tvLbl);
+        left.addView(tvDays);
+        return left;
+    }
+
+    private TextView buildStateBadge(boolean enabled) {
+        TextView tvBadge = new TextView(this);
+        tvBadge.setText(enabled ? R.string.wear_state_on : R.string.wear_state_off);
+        tvBadge.setTextColor(ContextCompat.getColor(this,
+                enabled ? R.color.wear_bg : R.color.wear_text_muted));
+        tvBadge.setBackgroundResource(R.drawable.bg_wear_chip);
+        tvBadge.setBackgroundTintList(ContextCompat.getColorStateList(this,
+                enabled ? R.color.wear_teal : R.color.wear_chip_off));
+        tvBadge.setTextSize(11f);
+        tvBadge.setTypeface(null, android.graphics.Typeface.BOLD);
+        tvBadge.setGravity(Gravity.CENTER);
+        tvBadge.setPadding(dp(12), dp(6), dp(12), dp(6));
+        return tvBadge;
     }
 
     private void renderNapsScreen() {
@@ -717,6 +898,7 @@ public class WearMainActivity extends AppCompatActivity {
             btnNapAutoWhiteNoise.setTextColor(ContextCompat.getColor(this,
                     state.autoWhiteNoiseOnNap ? R.color.wear_bg : R.color.wear_text));
         }
+        renderTargetSelector(btnNapTargetWatch, btnNapTargetBoth, btnNapTargetPhone, prefs.getAlarmTargetMode());
 
         llNapsList.removeAllViews();
         List<Integer> presets = state.napPresets;
@@ -757,9 +939,6 @@ public class WearMainActivity extends AppCompatActivity {
         state.autoWhiteNoiseOnNap = next;
         prefs.saveState(state);
         WatchDataClient.setAutoWhiteNoiseOnNap(this, next);
-        Toast.makeText(this,
-                next ? R.string.wear_toast_nap_auto_wn_on : R.string.wear_toast_nap_auto_wn_off,
-                Toast.LENGTH_SHORT).show();
         renderNapsScreen();
     }
 
@@ -776,10 +955,28 @@ public class WearMainActivity extends AppCompatActivity {
             state.whiteNoiseHasActiveTracks = true;
             prefs.saveState(state);
         }
-        WatchDataClient.createNap(this, mins, label, withWn);
-        Toast.makeText(this, getString(
-                withWn ? R.string.wear_toast_nap_created_with_wn : R.string.wear_toast_nap_created,
-                mins, wakeStr), Toast.LENGTH_SHORT).show();
+
+        int targetMode = prefs.getAlarmTargetMode();
+        boolean onWatch = targetMode != WearProtocol.TARGET_PHONE_ONLY;
+        boolean onPhone = targetMode != WearProtocol.TARGET_WATCH_ONLY;
+        if (onWatch) {
+            ensureNotificationPermissionIfNeeded();
+            WatchAlarmScheduler.createNapAndSchedule(this, mins, label, true, true, onPhone);
+            WatchWearListenerService.notifyStateRefreshed(this);
+        }
+        if (onPhone) {
+            WatchDataClient.createNap(this, mins, label, withWn);
+        } else if (withWn) {
+            WatchDataClient.sendWhiteNoiseSimple(this, WearProtocol.WN_ACTION_START_FOR_NAP);
+        }
+
+        int toastRes;
+        if (onWatch && !onPhone) {
+            toastRes = withWn ? R.string.wear_toast_nap_created_watch_wn : R.string.wear_toast_nap_created_watch;
+        } else {
+            toastRes = withWn ? R.string.wear_toast_nap_created_with_wn : R.string.wear_toast_nap_created;
+        }
+        Toast.makeText(this, getString(toastRes, mins, wakeStr), Toast.LENGTH_SHORT).show();
     }
 
     private void updateCustomNapButtonText() {
@@ -817,11 +1014,96 @@ public class WearMainActivity extends AppCompatActivity {
         styleDayBtn(btnDaySat, (createDaysMask & WearProtocol.BIT_SAT) != 0);
         styleDayBtn(btnDaySun, (createDaysMask & WearProtocol.BIT_SUN) != 0);
 
+        int targetMode = prefs.getAlarmTargetMode();
+        renderTargetSelector(btnCreateTargetWatch, btnCreateTargetBoth, btnCreateTargetPhone, targetMode);
+
         btnCreateVibrate.setText(createVibrate
                 ? R.string.wear_vibrate_on
                 : R.string.wear_vibrate_off);
         btnCreateVibrate.setBackgroundTintList(ContextCompat.getColorStateList(this,
                 createVibrate ? R.color.wear_card_active : R.color.wear_chip_off));
+
+        boolean showWatchSound = targetMode != WearProtocol.TARGET_PHONE_ONLY;
+        btnCreateWatchSound.setVisibility(showWatchSound ? View.VISIBLE : View.GONE);
+        btnCreateWatchSound.setText(createWatchSound
+                ? R.string.wear_sound_on
+                : R.string.wear_sound_off);
+        btnCreateWatchSound.setBackgroundTintList(ContextCompat.getColorStateList(this,
+                createWatchSound ? R.color.wear_card_active : R.color.wear_chip_off));
+    }
+
+    private void bindTargetSelector(Button btnWatch, Button btnBoth, Button btnPhone) {
+        btnWatch.setOnClickListener(v -> selectAlarmTargetMode(WearProtocol.TARGET_WATCH_ONLY));
+        btnBoth.setOnClickListener(v -> selectAlarmTargetMode(WearProtocol.TARGET_WATCH_AND_PHONE));
+        btnPhone.setOnClickListener(v -> selectAlarmTargetMode(WearProtocol.TARGET_PHONE_ONLY));
+    }
+
+    private void selectAlarmTargetMode(int mode) {
+        WatchHapticHelper.pulseTap(this);
+        prefs.setAlarmTargetMode(mode);
+        WatchWearListenerService.notifyStateRefreshed(this);
+        renderCurrentScreen();
+    }
+
+    private void renderTargetSelector(Button btnWatch, Button btnBoth, Button btnPhone, int activeMode) {
+        styleTargetChip(btnWatch, activeMode == WearProtocol.TARGET_WATCH_ONLY);
+        styleTargetChip(btnBoth, activeMode == WearProtocol.TARGET_WATCH_AND_PHONE);
+        styleTargetChip(btnPhone, activeMode == WearProtocol.TARGET_PHONE_ONLY);
+    }
+
+    private void styleTargetChip(Button btn, boolean active) {
+        btn.setBackgroundTintList(ContextCompat.getColorStateList(this,
+                active ? R.color.wear_teal : R.color.wear_chip_off));
+        btn.setTextColor(ContextCompat.getColor(this,
+                active ? R.color.wear_bg : R.color.wear_text));
+    }
+
+    private void ensureNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 501);
+        }
+    }
+
+    private boolean hasMissingWatchAlarmPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            return true;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null && !nm.canUseFullScreenIntent()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void requestMissingWatchAlarmPermission() {
+        WatchHapticHelper.pulseTap(this);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 501);
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null && !nm.canUseFullScreenIntent()) {
+                Intent fsiIntent = new Intent(
+                        Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+                        Uri.parse("package:" + getPackageName())
+                );
+                if (fsiIntent.resolveActivity(getPackageManager()) != null) {
+                    startActivity(fsiIntent);
+                    return;
+                }
+            }
+        }
+        Intent details = new Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:" + getPackageName())
+        );
+        startActivity(details);
     }
 
     private void renderControlsScreen() {
@@ -868,18 +1150,32 @@ public class WearMainActivity extends AppCompatActivity {
     }
 
     private void triggerNextAlarmTimer() {
-        long nextMs = resolveNextEnabledAlarmMillis();
-        if (nextMs <= 0) {
+        long nowMs = System.currentTimeMillis();
+        long phoneNextMs = resolveNextPhoneAlarmMillis(nowMs);
+        long watchNextMs = resolveNextWatchAlarmMillis(nowMs);
+        long nextMs;
+        boolean watchIsSoonest = false;
+        if (watchNextMs > nowMs && (phoneNextMs <= nowMs || watchNextMs < phoneNextMs)) {
+            nextMs = watchNextMs;
+            watchIsSoonest = true;
+        } else {
+            nextMs = phoneNextMs;
+        }
+        if (nextMs <= nowMs) {
             WatchHapticHelper.pulseTap(this);
             Toast.makeText(this, R.string.wear_wn_timer_no_alarm, Toast.LENGTH_SHORT).show();
             return;
         }
-        int mins = (int) Math.max(1, Math.min(720, Math.round((nextMs - System.currentTimeMillis()) / 60_000.0)));
+        int mins = (int) Math.max(1, Math.min(720, Math.round((nextMs - nowMs) / 60_000.0)));
         WatchHapticHelper.pulseConfirm(this);
         state.whiteNoiseTimerActive = true;
         state.whiteNoiseTimerRemainingMs = mins * 60_000L;
         prefs.saveState(state);
-        WatchDataClient.setWhiteNoiseTimerFromNextAlarm(this);
+        if (watchIsSoonest) {
+            WatchDataClient.setWhiteNoiseTimer(this, mins);
+        } else {
+            WatchDataClient.setWhiteNoiseTimerFromNextAlarm(this);
+        }
         Toast.makeText(this, getString(R.string.wear_toast_wn_timer_set, mins), Toast.LENGTH_SHORT).show();
         renderWhiteNoiseScreen();
     }
@@ -898,6 +1194,15 @@ public class WearMainActivity extends AppCompatActivity {
 
     private long resolveNextEnabledAlarmMillis() {
         long nowMs = System.currentTimeMillis();
+        long phoneNextMs = resolveNextPhoneAlarmMillis(nowMs);
+        long watchNextMs = resolveNextWatchAlarmMillis(nowMs);
+        if (watchNextMs > nowMs && (phoneNextMs <= nowMs || watchNextMs < phoneNextMs)) {
+            return watchNextMs;
+        }
+        return phoneNextMs;
+    }
+
+    private long resolveNextPhoneAlarmMillis(long nowMs) {
         long best = 0L;
         if (state.alarms != null) {
             for (WearProtocol.AlarmDto a : state.alarms) {
@@ -910,6 +1215,12 @@ public class WearMainActivity extends AppCompatActivity {
         }
         if (best > nowMs) return best;
         return state.nextAlarmTimeMs > nowMs ? state.nextAlarmTimeMs : 0L;
+    }
+
+    private long resolveNextWatchAlarmMillis(long nowMs) {
+        WearProtocol.WatchAlarmDto w = WatchAlarmScheduler.findNextEnabledWatchAlarm(this, nowMs);
+        if (w == null) return 0L;
+        return WearProtocol.computeNextAlarmMillis(w.hour, w.minutes, w.daysOfWeek, nowMs);
     }
 
     private void cancelWhiteNoiseTimer() {

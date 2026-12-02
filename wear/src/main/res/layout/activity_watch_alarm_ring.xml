@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/wear_bg"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="18dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_wear_chip"
+        android:backgroundTint="@color/wear_card_active"
+        android:paddingStart="10dp"
+        android:paddingTop="3dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="3dp"
+        android:text="@string/wear_badge_watch_only"
+        android:textColor="@color/wear_teal"
+        android:textSize="10sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tv_ring_time"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="@string/wear_ring_time_placeholder"
+        android:textColor="@color/wear_text"
+        android:textSize="32sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tv_ring_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="@string/default_watch_alarm_label"
+        android:textColor="@color/wear_text_muted"
+        android:textSize="13sp" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btn_ring_dismiss"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_wear_pill"
+        android:backgroundTint="@color/wear_green"
+        android:maxLines="1"
+        android:minHeight="0dp"
+        android:stateListAnimator="@null"
+        android:text="@string/wear_btn_dismiss"
+        android:textAllCaps="false"
+        android:textColor="@color/wear_text"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btn_ring_snooze"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_wear_pill"
+        android:backgroundTint="@color/wear_amber"
+        android:maxLines="1"
+        android:minHeight="0dp"
+        android:stateListAnimator="@null"
+        android:text="@string/wear_ctrl_snooze"
+        android:textAllCaps="false"
+        android:textColor="@color/wear_bg"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+</LinearLayout>

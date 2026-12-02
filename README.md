@@ -5,10 +5,11 @@ Native **Android + Wear OS** remote controller for **Sleep as Android** (`com.ur
 ## Features
 
 ### Watch (`:wear`)
-- **Live Alarm List**: Reads alarms from Sleep as Android on the phone, sorted chronologically by next trigger time (enabled first, disabled at the bottom).
+- **Live Alarm List**: Reads alarms from Sleep as Android on the phone, sorted chronologically by next trigger time (enabled first, disabled at the bottom), alongside local Watch-only / Watch+Phone alarms with toggle and delete controls.
+- **Alarm Target Selector (`Watch` / `Both` / `Phone`)**: Persistent 3-way target toggle on New Alarm, Quick Naps, and the Wear OS Tile to schedule alarms locally on the watch (`AlarmManager` + full-screen Snooze/Dismiss ringing UI with vibration and optional watch alarm sound), on Sleep as Android on the phone, or coordinated on both.
 - **1-Tap Alarm Toggle**: Enables or disables any alarm remotely via `ALARM_STATE_CHANGE` (supporting both labeled alarms and unlabeled alarms via `alarm_id`, with local display aliases).
-- **Alarm Creator with Horizontal Slide Wheels**: Custom `HorizontalWheelView` slide pickers (`00–23` hours, `00–59` minutes) for left/right time selection without blocking vertical scrolling, live current-time clock (`Now: HH:mm`) on Home and New Alarm, optional repeat days, preset/custom labels (auto-tagged with unique `#ID`), and vibration toggle.
-- **Quick Nap Presets**: 1-tap configurable nap buttons (e.g. `+20m`, `+30m`, `+45m`, `+60m`, `+90m`) with live wake-up time preview.
+- **Alarm Creator with Horizontal Slide Wheels**: Custom `HorizontalWheelView` slide pickers (`00–23` hours, `00–59` minutes) for left/right time selection without blocking vertical scrolling, live current-time clock (`Now: HH:mm`) on Home and New Alarm, optional repeat days, preset/custom labels (auto-tagged with unique `#ID`), vibration toggle, and optional watch sound toggle.
+- **Quick Nap Presets**: 1-tap configurable nap buttons (e.g. `+20m`, `+30m`, `+45m`, `+60m`, `+90m`) with live wake-up time preview, custom nap duration wheel, and optional White Noise auto-start.
 - **Sleep Tracking & Alarm Controls**: Start Tracking, Start with Ideal Alarm, Stop Tracking, Snooze, Skip Next Alarm, and Dismiss Alarm.
 - **Native Wear OS Tile**: Quick-access Tile for 1-tap naps, tracking toggle, skip next alarm, and launching the app.
 - **Wear Navigation**: `windowSwipeToDismiss=false`, `SwipeDismissFrameLayout` only on root, physical rotating bezel scrolling, and full screen back-stack.

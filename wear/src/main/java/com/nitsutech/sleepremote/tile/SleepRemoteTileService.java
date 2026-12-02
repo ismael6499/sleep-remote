@@ -17,6 +17,8 @@ import androidx.wear.tiles.TileService;
 import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.nitsutech.sleepremote.R;
+import com.nitsutech.sleepremote.alarm.WatchAlarmScheduler;
+import com.nitsutech.sleepremote.service.WatchWearListenerService;
 import com.nitsutech.sleepremote.ui.WearMainActivity;
 import com.nitsutech.sleepremote.wear.WatchDataClient;
 import com.nitsutech.sleepremote.wear.WatchHapticHelper;
@@ -53,10 +55,10 @@ public class SleepRemoteTileService extends TileService {
                 : "";
 
         if (ID_NAP_1.equals(clicked)) {
-            WatchDataClient.createNap(this, nap1, getString(R.string.nap_alarm_label_fmt, nap1));
+            triggerTileNap(prefs, state, nap1);
             WatchHapticHelper.pulseConfirm(this);
         } else if (ID_NAP_2.equals(clicked)) {
-            WatchDataClient.createNap(this, nap2, getString(R.string.nap_alarm_label_fmt, nap2));
+            triggerTileNap(prefs, state, nap2);
             WatchHapticHelper.pulseConfirm(this);
         } else if (ID_TRACK_TOGGLE.equals(clicked)) {
             boolean nextTracking = !state.trackingActive;
@@ -181,13 +183,44 @@ public class SleepRemoteTileService extends TileService {
         );
     }
 
+    private void triggerTileNap(WatchPrefsManager prefs, WearProtocol.StatePayload state, int mins) {
+        String label = getString(R.string.nap_alarm_label_fmt, mins);
+        boolean withWn = state.whiteNoiseInstalled && state.autoWhiteNoiseOnNap;
+        if (withWn) {
+            state.whiteNoisePlaying = true;
+            state.whiteNoiseHasActiveTracks = true;
+            prefs.saveState(state);
+        }
+
+        int targetMode = prefs.getAlarmTargetMode();
+        boolean onWatch = targetMode != WearProtocol.TARGET_PHONE_ONLY;
+        boolean onPhone = targetMode != WearProtocol.TARGET_WATCH_ONLY;
+        if (onWatch) {
+            WatchAlarmScheduler.createNapAndSchedule(this, mins, label, true, true, onPhone);
+            WatchWearListenerService.notifyStateRefreshed(this);
+        }
+        if (onPhone) {
+            WatchDataClient.createNap(this, mins, label, withWn);
+        } else if (withWn) {
+            WatchDataClient.sendWhiteNoiseSimple(this, WearProtocol.WN_ACTION_START_FOR_NAP);
+        }
+    }
+
     private String buildHeaderSummary(WearProtocol.StatePayload state) {
         if (state.trackingActive) {
             return getString(R.string.tile_tracking_active);
         }
+        long nowMs = System.currentTimeMillis();
+        long bestMs = Long.MAX_VALUE;
+        String bestSummary = null;
+
         if (state.alarms != null) {
             for (WearProtocol.AlarmDto alarm : state.alarms) {
-                if (alarm.enabled) {
+                if (!alarm.enabled) continue;
+                long triggerMs = WearProtocol.computeNextAlarmMillis(
+                        alarm.hour, alarm.minutes, alarm.daysOfWeek, nowMs);
+                if (triggerMs < bestMs) {
+                    bestMs = triggerMs;
                     String time = String.format(Locale.US, "%02d:%02d", alarm.hour, alarm.minutes);
                     String label = alarm.label;
                     if (TextUtils.isEmpty(label) && state.alarmAliases != null) {
@@ -196,11 +229,23 @@ public class SleepRemoteTileService extends TileService {
                     if (TextUtils.isEmpty(label)) {
                         label = getString(R.string.alarm_default_id_fmt, alarm.id);
                     }
-                    return time + " · " + label;
+                    bestSummary = time + " · " + label;
                 }
             }
         }
-        return getString(R.string.app_name);
+        WearProtocol.WatchAlarmDto nextWatch = WatchAlarmScheduler.findNextEnabledWatchAlarm(this, nowMs);
+        if (nextWatch != null) {
+            long triggerMs = WearProtocol.computeNextAlarmMillis(
+                    nextWatch.hour, nextWatch.minutes, nextWatch.daysOfWeek, nowMs);
+            if (triggerMs < bestMs) {
+                String time = String.format(Locale.US, "%02d:%02d", nextWatch.hour, nextWatch.minutes);
+                String label = !TextUtils.isEmpty(nextWatch.label)
+                        ? nextWatch.label
+                        : getString(R.string.default_watch_alarm_label);
+                bestSummary = time + " · " + label;
+            }
+        }
+        return bestSummary != null ? bestSummary : getString(R.string.app_name);
     }
 
     private LayoutElementBuilders.LayoutElement buildHeaderText(String text, boolean tracking) {

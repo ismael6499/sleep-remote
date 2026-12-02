@@ -163,6 +163,25 @@
                 </LinearLayout>
 
                 <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btn_wear_alarm_perms"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_wear_pill"
+                    android:backgroundTint="@color/wear_amber"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:stateListAnimator="@null"
+                    android:text="@string/wear_btn_alarm_perms"
+                    android:textAllCaps="false"
+                    android:textColor="@color/wear_bg"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btn_wear_open_alarms"
                     android:layout_width="match_parent"
                     android:layout_height="46dp"
@@ -393,6 +412,83 @@
                     android:textSize="11sp"
                     android:textStyle="bold"
                     android:visibility="gone" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/wear_target_label"
+                    android:textColor="@color/wear_text_muted"
+                    android:textSize="11sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="10dp"
+                    android:orientation="horizontal">
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btn_nap_target_watch"
+                        android:layout_width="0dp"
+                        android:layout_height="34dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_wear_chip"
+                        android:backgroundTint="@color/wear_chip_off"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
+                        android:stateListAnimator="@null"
+                        android:text="@string/wear_target_watch"
+                        android:textAllCaps="false"
+                        android:textColor="@color/wear_text"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btn_nap_target_both"
+                        android:layout_width="0dp"
+                        android:layout_height="34dp"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_wear_chip"
+                        android:backgroundTint="@color/wear_teal"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
+                        android:stateListAnimator="@null"
+                        android:text="@string/wear_target_both"
+                        android:textAllCaps="false"
+                        android:textColor="@color/wear_bg"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btn_nap_target_phone"
+                        android:layout_width="0dp"
+                        android:layout_height="34dp"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_wear_chip"
+                        android:backgroundTint="@color/wear_chip_off"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
+                        android:stateListAnimator="@null"
+                        android:text="@string/wear_target_phone"
+                        android:textAllCaps="false"
+                        android:textColor="@color/wear_text"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/ll_wear_naps_list"
@@ -765,6 +861,83 @@
                         android:textStyle="bold" />
                 </LinearLayout>
 
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/wear_target_label"
+                    android:textColor="@color/wear_text_muted"
+                    android:textSize="11sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="horizontal">
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btn_create_target_watch"
+                        android:layout_width="0dp"
+                        android:layout_height="34dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_wear_chip"
+                        android:backgroundTint="@color/wear_chip_off"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
+                        android:stateListAnimator="@null"
+                        android:text="@string/wear_target_watch"
+                        android:textAllCaps="false"
+                        android:textColor="@color/wear_text"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btn_create_target_both"
+                        android:layout_width="0dp"
+                        android:layout_height="34dp"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_wear_chip"
+                        android:backgroundTint="@color/wear_teal"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
+                        android:stateListAnimator="@null"
+                        android:text="@string/wear_target_both"
+                        android:textAllCaps="false"
+                        android:textColor="@color/wear_bg"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btn_create_target_phone"
+                        android:layout_width="0dp"
+                        android:layout_height="34dp"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_wear_chip"
+                        android:backgroundTint="@color/wear_chip_off"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
+                        android:stateListAnimator="@null"
+                        android:text="@string/wear_target_phone"
+                        android:textAllCaps="false"
+                        android:textColor="@color/wear_text"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btn_create_vibrate"
                     android:layout_width="match_parent"
@@ -776,6 +949,22 @@
                     android:minHeight="0dp"
                     android:stateListAnimator="@null"
                     android:text="@string/wear_vibrate_on"
+                    android:textAllCaps="false"
+                    android:textColor="@color/wear_text"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btn_create_watch_sound"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_wear_pill"
+                    android:backgroundTint="@color/wear_card_active"
+                    android:maxLines="1"
+                    android:minHeight="0dp"
+                    android:stateListAnimator="@null"
+                    android:text="@string/wear_sound_on"
                     android:textAllCaps="false"
                     android:textColor="@color/wear_text"
                     android:textSize="12sp"

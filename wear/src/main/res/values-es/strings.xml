@@ -28,6 +28,7 @@
     <string name="wear_btn_create_alarm">Nueva Alarma</string>
     <string name="wear_btn_sleep_controls">Controles de Sueño</string>
     <string name="wear_btn_sync_now">Sincronizar</string>
+    <string name="wear_btn_alarm_perms">Permitir Alarma en Pantalla</string>
     <string name="wear_btn_back">Volver</string>
     <string name="wear_btn_refresh">Actualizar</string>
 
@@ -44,6 +45,23 @@
     <string name="wear_state_off">OFF</string>
     <string name="wear_vibrate_on">Vibración: ON</string>
     <string name="wear_vibrate_off">Vibración: OFF</string>
+    <string name="wear_sound_on">Sonido reloj: ON</string>
+    <string name="wear_sound_off">Sonido reloj: OFF</string>
+    <string name="wear_target_label">Sonar en:</string>
+    <string name="wear_target_watch">Reloj</string>
+    <string name="wear_target_both">Ambos</string>
+    <string name="wear_target_phone">Celular</string>
+    <string name="wear_badge_watch_only">Reloj</string>
+    <string name="wear_badge_watch_linked">Reloj + Cel</string>
+    <string name="wear_section_watch_alarms">Alarmas en Reloj</string>
+    <string name="wear_section_phone_alarms">Alarmas Celular (Sleep)</string>
+    <string name="wear_btn_delete">Borrar</string>
+    <string name="wear_btn_dismiss">Descartar</string>
+    <string name="default_watch_alarm_label">Alarma Reloj</string>
+    <string name="wear_alarm_channel_name">Alarmas del Reloj</string>
+    <string name="wear_alarm_channel_desc">Alarmas locales que suenan en tu reloj</string>
+    <string name="wear_alarm_ringing_notif">Alarma sonando</string>
+    <string name="wear_ring_time_placeholder">00:00</string>
 
     <string name="wear_nap_btn_fmt">+%1$d min → %2$s</string>
     <string name="wear_nap_custom_title">Siesta Personalizada (deslizá ← →)</string>
@@ -52,8 +70,8 @@
     <string name="nap_alarm_label_fmt">Siesta %1$dm</string>
     <string name="wear_toast_nap_created">Siesta +%1$dm para las %2$s</string>
     <string name="wear_toast_nap_created_with_wn">Siesta +%1$dm (%2$s) + White Noise</string>
-    <string name="wear_toast_nap_auto_wn_on">White Noise iniciará con la siesta</string>
-    <string name="wear_toast_nap_auto_wn_off">White Noise con siesta OFF</string>
+    <string name="wear_toast_nap_created_watch">Siesta en reloj +%1$dm (%2$s)</string>
+    <string name="wear_toast_nap_created_watch_wn">Siesta en reloj +%1$dm (%2$s) + White Noise</string>
 
     <string name="symbol_colon">:</string>
     <string name="wear_now_prefix">Ahora:</string>
@@ -84,6 +102,8 @@
     <string name="wear_cancel">Cancelar</string>
     <string name="wear_btn_save_alarm">Crear Alarma</string>
     <string name="wear_toast_alarm_created">Alarma creada para las %1$s</string>
+    <string name="wear_toast_alarm_created_watch">Alarma en reloj para las %1$s</string>
+    <string name="wear_toast_alarm_created_both">Alarma reloj + cel para las %1$s</string>
 
     <string name="wear_ctrl_start_track">Iniciar Tracking</string>
     <string name="wear_ctrl_start_ideal">Iniciar + Alarma Ideal</string>
