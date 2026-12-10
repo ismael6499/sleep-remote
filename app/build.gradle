@@ -10,8 +10,8 @@ android {
         applicationId "com.nitsutech.sleepremote"
         minSdk 26
         targetSdk 34
-        versionCode 9
-        versionName "1.4.1"
+        versionCode 15
+        versionName "1.5.3"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }

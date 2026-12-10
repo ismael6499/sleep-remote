@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.SleepRemote" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+    <style name="Theme.SleepRemote" parent="Theme.MaterialComponents.NoActionBar">
         <item name="colorPrimary">@color/sr_primary</item>
         <item name="colorPrimaryVariant">@color/sr_primary_dark</item>
         <item name="colorSecondary">@color/sr_teal</item>

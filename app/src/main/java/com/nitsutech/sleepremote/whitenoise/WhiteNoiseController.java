@@ -199,7 +199,7 @@ public final class WhiteNoiseController {
         }
     }
 
-    private static boolean setPhoneMediaVolumePercent(Context context, int targetPercent) {
+    public static boolean setPhoneMediaVolumePercent(Context context, int targetPercent) {
         AudioManager am = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
         if (am == null) return false;
         int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);

@@ -3,7 +3,46 @@
     <string name="app_name">SleepRemote</string>
     <string name="phone_subtitle">Phone companion for Galaxy Watch 8 Classic &amp; Sleep as Android</string>
 
-    <string name="section_status_permissions">Status &amp; Permissions</string>
+    <!-- Header & Navigation -->
+    <string name="now_prefix">Now:</string>
+    <string name="btn_watch_settings">Watch</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_watch_settings">Watch Settings</string>
+    <string name="title_watch_settings">Watch Settings</string>
+    <string name="title_create_alarm">New Alarm</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_alarms">Alarms</string>
+    <string name="nav_timers">Timers</string>
+    <string name="nav_noise">Noise</string>
+    <string name="header_status_tracking">Sleep tracking active</string>
+    <string name="header_status_watch_connected">Watch: %1$s</string>
+    <string name="header_status_watch_waiting">Watch waiting · Ready</string>
+    <string name="header_status_perms_needed">Permissions needed in Watch Settings</string>
+
+    <!-- Home Dashboard -->
+    <string name="home_perm_warning">Sleep as Android permissions are missing. Open Watch Settings to grant them.</string>
+    <string name="home_open_settings">Open Watch Settings</string>
+    <string name="home_next_alarm_label">Next Alarm</string>
+    <string name="home_no_active_alarms">No active alarms</string>
+    <string name="home_next_alarm_fmt">%1$s · %2$s</string>
+    <string name="home_next_alarm_in_fmt">Rings in %1$s</string>
+    <string name="home_tracking_hint">Ready to track sleep</string>
+    <string name="home_btn_view_alarms">Alarms (%1$d/%2$d)</string>
+    <string name="home_btn_new_alarm">+ New Alarm</string>
+    <string name="home_quick_timers_title">Quick Timers</string>
+    <string name="home_see_all">See all</string>
+    <string name="btn_snooze_fmt">Snooze (%1$dm)</string>
+    <string name="btn_dismiss_alarm">Dismiss Alarm</string>
+    <string name="btn_dismiss_notif_fmt">Delete / Dismiss (%1$s)</string>
+    <string name="btn_dismiss_notif_multi_fmt">Delete / Dismiss (%1$d active)</string>
+    <string name="btn_dismiss_notif_short">Dismiss Notif</string>
+    <string name="dialog_pick_dismiss_title">Choose Alarm to Dismiss</string>
+    <string name="btn_enable_notif_dismiss">Allow Notification Dismiss</string>
+    <string name="btn_stop_noise_and_alarm">Stop Noise + Alarm</string>
+    <string name="btn_item_dismiss">Dismiss</string>
+
+    <!-- Watch Settings & Diagnostics -->
+    <string name="section_status_permissions">Watch &amp; Permissions</string>
     <string name="label_sleep_app">Sleep as Android</string>
     <string name="status_checking">Checking…</string>
     <string name="status_sleep_installed">Installed (v%1$s)</string>
@@ -18,6 +57,10 @@
     <string name="status_perm_overlay_missing">Not granted — required to create alarms silently from Watch</string>
     <string name="btn_grant_overlay">Allow Background Alarm Launch</string>
 
+    <string name="label_notif_access_permission">Notification Access (Delete/Dismiss Sleep Alarms)</string>
+    <string name="status_perm_notif_missing">Not granted — required to tap Sleep\'s Dismiss notification button</string>
+    <string name="btn_grant_notif_access">Allow Notification Access</string>
+
     <string name="label_watch_connection">Watch Connection</string>
     <string name="status_watch_connected">Connected: %1$s · Last sync %2$s</string>
     <string name="status_watch_waiting">Waiting for Watch · Last sync %1$s</string>
@@ -26,32 +69,97 @@
     <string name="toast_sync_triggered">Syncing state to Watch…</string>
 
     <string name="section_intent_api_guide">Sleep as Android Intent API Guide</string>
-    <string name="intent_api_guide_body">1. Open Sleep as Android.\n2. Go to Settings → Services → Automation.\n3. Enable Intent API so Watch commands (tracking, snooze, skip, dismiss, toggle) work remotely.</string>
+    <string name="intent_api_guide_body">1. Open Sleep as Android.\n2. Go to Settings → Services → Automation.\n3. Enable Intent API so remote commands (tracking, snooze, skip, dismiss, toggle) work seamlessly.</string>
     <string name="btn_open_sleep_app">Open Sleep as Android</string>
 
-    <string name="section_nap_presets">Quick Nap Presets</string>
-    <string name="nap_presets_hint">Tap a chip to trigger a quick nap alarm, or tap X to remove. Changes sync automatically to your Watch.</string>
-    <string name="switch_nap_auto_white_noise">Start White Noise with Quick Nap</string>
+    <string name="section_nap_presets">Watch Timer Presets &amp; Snooze</string>
+    <string name="nap_presets_hint">Tap a chip to trigger a quick timer, or tap X to remove. Changes sync automatically to your Watch.</string>
+    <string name="switch_nap_auto_white_noise">Start White Noise with Quick Timer / Nap</string>
     <string name="nap_preset_chip_fmt">+%1$dm</string>
     <string name="hint_new_nap_minutes">Minutes (e.g. 25)</string>
     <string name="btn_add">Add</string>
     <string name="btn_reset">Reset</string>
     <string name="toast_invalid_preset">Enter minutes between 1 and 720</string>
+    <string name="dialog_nap_confirm_title">Confirm Timer Alarm</string>
+    <string name="dialog_nap_confirm_msg_fmt">Create a +%1$dm timer alarm for %2$s?</string>
+    <string name="dialog_nap_confirm_msg_wn_fmt">Create a +%1$dm timer alarm for %2$s and start White Noise?</string>
+    <string name="dialog_nap_confirm_msg_extra_fmt">Create a +%1$dm timer (Sleep alarm set for %2$s, +%3$dm extra)?</string>
+    <string name="dialog_nap_confirm_msg_extra_wn_fmt">Create a +%1$dm timer (Sleep alarm set for %2$s, +%3$dm extra) and start White Noise?</string>
+    <string name="btn_create_nap">Create</string>
 
-    <string name="label_default_snooze">Default Snooze Duration (from Watch)</string>
+    <string name="label_sleep_extra_minutes">Sleep Pre-Alarm Extra Minutes</string>
+    <string name="hint_sleep_extra_minutes">Added to Sleep as Android timers/naps to compensate for early low-volume fade-in (0 = exact, default = 1).</string>
+    <string name="sleep_extra_minus">-</string>
+    <string name="sleep_extra_plus">+</string>
+    <string name="sleep_extra_value_pos_fmt">+%1$d min</string>
+    <string name="sleep_extra_value_zero_fmt">%1$d min</string>
+    <string name="dialog_sleep_extra_title">Sleep Extra Minutes (0–30)</string>
+    <string name="hint_sleep_extra_input">Minutes (0 to 30)</string>
+    <string name="toast_invalid_sleep_extra">Enter minutes between 0 and 30</string>
+
+    <string name="label_default_snooze">Default Snooze Duration (from Watch &amp; Phone)</string>
     <string name="snooze_5m">5 min</string>
     <string name="snooze_10m">10 min</string>
     <string name="snooze_15m">15 min</string>
 
-    <string name="section_quick_actions">Quick Sleep Actions</string>
+    <!-- Timers / Naps Tab -->
+    <string name="timers_quick_title">Quick Timers</string>
+    <string name="timers_edit_presets">Edit presets</string>
+    <string name="timer_preset_btn_fmt">+%1$d min  →  %2$s</string>
+    <string name="timer_preset_btn_extra_fmt">+%1$d min  →  %2$s (Sleep %3$s)</string>
+    <string name="timers_custom_title">Custom Timer</string>
+    <string name="timer_minutes_fmt">%1$d min</string>
+    <string name="timer_rings_at_fmt">Rings at %1$s</string>
+    <string name="timer_rings_at_extra_fmt">Rings at %1$s · Sleep %2$s (+%3$dm)</string>
+    <string name="timer_start_btn_fmt">Set Timer (+%1$d min → %2$s)</string>
+    <string name="timer_start_btn_extra_fmt">Set Timer (+%1$d min → Sleep %2$s)</string>
+    <string name="timer_custom_label_hint">Label (optional, default: Nap Xm)</string>
+    <string name="timer_step_m15">-15m</string>
+    <string name="timer_step_m5">-5m</string>
+    <string name="timer_step_m1">-1m</string>
+    <string name="timer_step_p1">+1m</string>
+    <string name="timer_step_p5">+5m</string>
+    <string name="timer_step_p15">+15m</string>
+    <string name="dialog_custom_timer_minutes_title">Set Timer Minutes</string>
+    <string name="toast_timer_created_fmt">Timer +%1$dm set for %2$s</string>
+    <string name="toast_timer_created_wn_fmt">Timer +%1$dm (%2$s) + White Noise</string>
+    <string name="timer_confirm_inline_fmt">Tap again: +%1$dm → %2$s</string>
+    <string name="timer_confirm_inline_wn_fmt">Tap again: +%1$dm → %2$s + Noise</string>
+
+    <!-- Create Alarm Screen -->
+    <string name="create_time_tap_hint">Tap the time to pick, or adjust below</string>
+    <string name="create_hour_minus">-1h</string>
+    <string name="create_hour_plus">+1h</string>
+    <string name="create_min_minus5">-5m</string>
+    <string name="create_min_plus5">+5m</string>
+    <string name="create_min_minus1">-1m</string>
+    <string name="create_min_plus1">+1m</string>
+    <string name="create_symbol_colon">:</string>
+    <string name="create_ring_preview_fmt">Rings at %1$s · in %2$s</string>
+    <string name="create_repeat_days_optional">Repeat days (optional)</string>
+    <string name="create_label_preview_fmt">Label: %1$s (+ #ID)</string>
+    <string name="preset_label_sleep">Sleep</string>
+    <string name="preset_label_work">Work</string>
+    <string name="preset_label_wake">Wake</string>
+    <string name="btn_custom_label">Custom…</string>
+    <string name="dialog_create_label_title">Alarm Label</string>
+    <string name="hint_create_label">Enter label</string>
+    <string name="switch_create_vibrate">Vibration</string>
+    <string name="switch_create_start_wn">Start White Noise now</string>
+    <string name="switch_create_wn_until_alarm">Fade-out White Noise at alarm time</string>
+    <string name="btn_create_alarm_save_fmt">Create Alarm (%1$s)</string>
+
+    <string name="section_quick_actions">Sleep Controls</string>
     <string name="btn_start_tracking">Start Tracking</string>
     <string name="btn_start_ideal">Ideal Alarm</string>
     <string name="btn_stop_tracking">Stop Tracking</string>
     <string name="btn_skip_next">Skip Next</string>
 
     <string name="section_sleep_alarms">Sleep as Android Alarms</string>
+    <string name="btn_refresh">Refresh</string>
     <string name="alarms_empty">No alarms found in Sleep as Android.</string>
-    <string name="alarms_need_permission">Grant Sleep Read permission above to load your alarms.</string>
+    <string name="alarms_need_permission">Grant Sleep Read permission in Watch Settings to load your alarms.</string>
+    <string name="alarms_countdown_fmt">in %1$s</string>
     <string name="alarm_no_label">No label</string>
     <string name="alarm_default_id_fmt">Alarm #%1$d</string>
     <string name="alarm_smart_period_fmt">%1$dm Smart</string>
@@ -76,16 +184,54 @@
     <string name="day_short_sat">Sat</string>
     <string name="day_short_sun">Sun</string>
 
+    <string name="duration_hm_fmt">%1$dh %2$dm</string>
+    <string name="duration_h_fmt">%1$dh</string>
+    <string name="duration_m_fmt">%1$dm</string>
+
     <string name="err_sleep_not_installed">Sleep as Android is not installed on this phone.</string>
     <string name="err_label_required_for_toggle">Sleep requires a non-empty label to toggle an alarm remotely.</string>
+    <string name="err_notif_access_missing">Grant Notification Access to SleepRemote to dismiss Sleep alarms.</string>
+    <string name="err_notif_listener_connecting">Notification listener is reconnecting, try again in a second.</string>
+    <string name="err_no_dismiss_notif_active">No Sleep Dismiss notification is active right now (appears before alarm time).</string>
+    <string name="toast_notif_dismissed">Sleep alarm notification dismissed</string>
+    <string name="toast_notif_dismissed_fmt">Dismissed Sleep alarm (%1$s)</string>
+    <string name="toast_stop_noise_and_alarm">White Noise &amp; Alarm stopped</string>
+    <string name="alarms_notif_ready_fmt">Sleep Dismiss notification active: %1$s</string>
+    <string name="alarms_notif_waiting">No Sleep Dismiss notification active right now (appears before alarm time).</string>
+    <string name="alarms_notif_need_access">Allow Notification Access to delete/dismiss Sleep alarms directly from here or your Watch.</string>
 
+    <!-- White Noise -->
     <string name="label_white_noise_app">White Noise</string>
     <string name="status_white_noise_installed">Installed (v%1$s) · %2$s</string>
-    <string name="status_white_noise_missing">Not installed (Watch submenu hidden)</string>
+    <string name="status_white_noise_missing">Not installed (Noise tab hidden)</string>
     <string name="status_white_noise_playing">Playing: %1$s</string>
     <string name="status_white_noise_idle">Ready</string>
+    <string name="section_white_noise">White Noise &amp; Volume</string>
+    <string name="label_phone_wn_volume_fmt">Phone Media Volume: %1$d%%</string>
+    <string name="btn_wn_play">Play</string>
+    <string name="btn_wn_pause">Pause</string>
+    <string name="btn_wn_stop">Stop</string>
     <string name="err_white_noise_not_installed">White Noise is not installed on this phone.</string>
     <string name="err_no_enabled_alarm">No enabled alarm found in Sleep as Android.</string>
+
+    <string name="wn_not_installed_card">White Noise app (com.agustin.whitenoise) is not installed on this phone.</string>
+    <string name="wn_status_paused">Paused: %1$s</string>
+    <string name="wn_status_stopped">Stopped</string>
+    <string name="wn_timer_active_fmt">Fade-out: %1$dm left · stops at %2$s</string>
+    <string name="wn_timer_off">Timer: Off</string>
+    <string name="wn_timer_section">Auto Fade-out Timer</string>
+    <string name="wn_timer_chip_fmt">%1$dm\n%2$s</string>
+    <string name="wn_timer_btn_off">Off</string>
+    <string name="wn_timer_next_alarm_fmt">Use next alarm (%1$s · %2$dm)</string>
+    <string name="wn_timer_no_alarm">No enabled alarm</string>
+    <string name="wn_switch_stop_on_dismiss">Stop White Noise when alarm is dismissed</string>
+    <string name="wn_presets_header">Presets</string>
+    <string name="wn_presets_empty">No presets loaded yet.</string>
+    <string name="wn_preset_active_fmt">▶ %1$s</string>
+    <string name="wn_preset_custom_fmt">%1$s ★</string>
+    <string name="toast_wn_timer_set_fmt">Fade-out timer: %1$dm (stops %2$s)</string>
+    <string name="toast_wn_timer_off">Fade-out timer disabled</string>
+    <string name="toast_wn_preset">Starting: %1$s</string>
 
     <string name="wn_preset_sailing_on_sea">Sailing Ship on Sea</string>
     <string name="wn_preset_summer_night">Summer Night</string>

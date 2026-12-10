@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.SleepRemoteWear" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+    <style name="Theme.SleepRemoteWear" parent="Theme.MaterialComponents.NoActionBar">
         <item name="android:windowBackground">@color/wear_bg</item>
         <item name="android:windowSwipeToDismiss">false</item>
         <item name="colorPrimary">@color/wear_primary</item>

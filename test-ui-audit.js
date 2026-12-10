@@ -105,7 +105,35 @@ function auditWearThemeAndRoot() {
     console.log('[PASS] wear navigation config: windowSwipeToDismiss=false and SwipeDismissFrameLayout root verified.');
 }
 
+function auditPhoneNavigationConfig() {
+    const layoutPath = path.join(__dirname, 'app', 'src', 'main', 'res', 'layout', 'activity_main.xml');
+    const layoutXml = fs.readFileSync(layoutPath, 'utf8');
+    const requiredScreens = [
+        'screen_home',
+        'screen_alarms',
+        'screen_timers',
+        'screen_white_noise',
+        'screen_create_alarm',
+        'screen_settings'
+    ];
+    for (const id of requiredScreens) {
+        if (!layoutXml.includes(`android:id="@+id/${id}"`)) {
+            throw new Error(`[app] Missing expected screen container: ${id}`);
+        }
+    }
+
+    const mainJava = fs.readFileSync(
+        path.join(__dirname, 'app', 'src', 'main', 'java', 'com', 'nitsutech', 'sleepremote', 'ui', 'MainActivity.java'),
+        'utf8'
+    );
+    if (!mainJava.includes('OnBackPressedCallback') || !mainJava.includes('backStack')) {
+        throw new Error('[app] MainActivity must implement OnBackPressedDispatcher + backStack navigation');
+    }
+    console.log('[PASS] app navigation config: 6 screens & OnBackPressedCallback back-stack verified.');
+}
+
 auditModule('app');
 auditModule('wear');
 auditWearThemeAndRoot();
+auditPhoneNavigationConfig();
 console.log('ALL VIRTUAL DOM & i18n AUDITS PASSED.');

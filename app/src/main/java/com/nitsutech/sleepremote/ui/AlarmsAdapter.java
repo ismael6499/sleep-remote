@@ -8,6 +8,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.widget.AppCompatButton;
 import androidx.appcompat.widget.SwitchCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -28,10 +29,12 @@ public class AlarmsAdapter extends RecyclerView.Adapter<AlarmsAdapter.ViewHolder
     public interface OnAlarmActionListener {
         void onToggle(WearProtocol.AlarmDto alarm, boolean targetEnabled);
         void onEditAlias(WearProtocol.AlarmDto alarm);
+        void onDismissNotification(WearProtocol.AlarmDto alarm, WearProtocol.SleepDismissNotifDto notif);
     }
 
     private final List<WearProtocol.AlarmDto> items = new ArrayList<>();
     private final Map<Long, String> aliases = new HashMap<>();
+    private final List<WearProtocol.SleepDismissNotifDto> dismissNotifs = new ArrayList<>();
     private final OnAlarmActionListener listener;
 
     public AlarmsAdapter(OnAlarmActionListener listener) {
@@ -39,6 +42,13 @@ public class AlarmsAdapter extends RecyclerView.Adapter<AlarmsAdapter.ViewHolder
     }
 
     public void submitList(List<WearProtocol.AlarmDto> alarms, Map<Long, String> alarmAliases) {
+        submitList(alarms, alarmAliases, null);
+    }
+
+    public void submitList(
+            List<WearProtocol.AlarmDto> alarms,
+            Map<Long, String> alarmAliases,
+            List<WearProtocol.SleepDismissNotifDto> activeDismissNotifs) {
         items.clear();
         if (alarms != null) {
             items.addAll(alarms);
@@ -46,6 +56,10 @@ public class AlarmsAdapter extends RecyclerView.Adapter<AlarmsAdapter.ViewHolder
         aliases.clear();
         if (alarmAliases != null) {
             aliases.putAll(alarmAliases);
+        }
+        dismissNotifs.clear();
+        if (activeDismissNotifs != null) {
+            dismissNotifs.addAll(activeDismissNotifs);
         }
         notifyDataSetChanged();
     }
@@ -69,11 +83,24 @@ public class AlarmsAdapter extends RecyclerView.Adapter<AlarmsAdapter.ViewHolder
         if (item.smartPeriodMinutes > 0) {
             daysText = daysText + " · " + ctx.getString(R.string.alarm_smart_period_fmt, item.smartPeriodMinutes);
         }
+        if (item.enabled) {
+            long nowMs = System.currentTimeMillis();
+            long nextMs = WearProtocol.computeNextAlarmMillis(item.hour, item.minutes, item.daysOfWeek, nowMs);
+            daysText = daysText + " · " + ctx.getString(R.string.alarms_countdown_fmt, formatDuration(ctx, nextMs - nowMs));
+        }
         holder.tvDays.setText(daysText);
 
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {
                 listener.onEditAlias(item);
+            }
+        });
+
+        WearProtocol.SleepDismissNotifDto matchedNotif = findMatchingDismissNotif(item, position);
+        holder.btnDismiss.setVisibility(matchedNotif != null ? View.VISIBLE : View.GONE);
+        holder.btnDismiss.setOnClickListener(v -> {
+            if (listener != null && matchedNotif != null) {
+                listener.onDismissNotification(item, matchedNotif);
             }
         });
 
@@ -107,6 +134,18 @@ public class AlarmsAdapter extends RecyclerView.Adapter<AlarmsAdapter.ViewHolder
         return ctx.getString(R.string.alarm_default_id_fmt, item.id);
     }
 
+    public static String formatDuration(Context ctx, long diffMs) {
+        long totalMins = Math.max(1L, (long) Math.ceil(Math.max(0L, diffMs) / 60_000.0));
+        long hours = totalMins / 60L;
+        long mins = totalMins % 60L;
+        if (hours > 0 && mins > 0) {
+            return ctx.getString(R.string.duration_hm_fmt, hours, mins);
+        } else if (hours > 0) {
+            return ctx.getString(R.string.duration_h_fmt, hours);
+        }
+        return ctx.getString(R.string.duration_m_fmt, mins);
+    }
+
     public static String formatDays(Context ctx, int mask) {
         if (mask == 0) {
             return ctx.getString(R.string.days_one_time);
@@ -130,10 +169,36 @@ public class AlarmsAdapter extends RecyclerView.Adapter<AlarmsAdapter.ViewHolder
         }
     }
 
+    private WearProtocol.SleepDismissNotifDto findMatchingDismissNotif(
+            WearProtocol.AlarmDto item, int position) {
+        if (dismissNotifs.isEmpty() || !item.enabled) {
+            return null;
+        }
+        String timeStr = String.format(Locale.US, "%02d:%02d", item.hour, item.minutes);
+        boolean anyHasTime = false;
+        for (WearProtocol.SleepDismissNotifDto n : dismissNotifs) {
+            if (!TextUtils.isEmpty(n.timeHHmm)) {
+                anyHasTime = true;
+                if (n.timeHHmm.equals(timeStr)) {
+                    return n;
+                }
+            }
+        }
+        if (!anyHasTime) {
+            for (int i = 0; i < items.size(); i++) {
+                if (items.get(i).enabled) {
+                    return i == position ? dismissNotifs.get(0) : null;
+                }
+            }
+        }
+        return null;
+    }
+
     static class ViewHolder extends RecyclerView.ViewHolder {
         final TextView tvTime;
         final TextView tvLabel;
         final TextView tvDays;
+        final AppCompatButton btnDismiss;
         final SwitchCompat switchEnabled;
 
         ViewHolder(@NonNull View itemView) {
@@ -141,6 +206,7 @@ public class AlarmsAdapter extends RecyclerView.Adapter<AlarmsAdapter.ViewHolder
             tvTime = itemView.findViewById(R.id.tv_item_alarm_time);
             tvLabel = itemView.findViewById(R.id.tv_item_alarm_label);
             tvDays = itemView.findViewById(R.id.tv_item_alarm_days);
+            btnDismiss = itemView.findViewById(R.id.btn_item_alarm_dismiss);
             switchEnabled = itemView.findViewById(R.id.sw_item_alarm_enabled);
         }
     }

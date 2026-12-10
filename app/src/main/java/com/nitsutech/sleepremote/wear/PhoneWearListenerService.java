@@ -78,7 +78,8 @@ public class PhoneWearListenerService extends WearableListenerService {
             WearProtocol.SleepActionRequest req = GSON.fromJson(json, WearProtocol.SleepActionRequest.class);
             if (req != null) {
                 SleepCommandController.CommandResult res =
-                        SleepCommandController.executeSleepAction(this, req.action, req.snoozeMinutes);
+                        SleepCommandController.executeSleepAction(
+                                this, req.action, req.snoozeMinutes, req.targetNotifKey, req.targetTimeHHmm);
                 WearDataLayerManager.sendActionResultAsync(this, res.ok, req.action, res.detail);
                 WearDataLayerManager.syncStateDelayedAsync(this, 500);
                 WearDataLayerManager.syncStateDelayedAsync(this, 1400);

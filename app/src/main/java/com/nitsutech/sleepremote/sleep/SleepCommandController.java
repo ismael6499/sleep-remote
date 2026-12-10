@@ -70,8 +70,10 @@ public class SleepCommandController {
 
     public static CommandResult createNapAlarm(Context context, int offsetMinutes, String customLabel) {
         int safeOffset = Math.max(1, Math.min(720, offsetMinutes));
+        int extraMinutes = new PrefsManager(context).getSleepExtraMinutes();
+        int effectiveMinutes = WearProtocol.computeEffectiveSleepTimerMinutes(safeOffset, extraMinutes);
         Calendar target = Calendar.getInstance();
-        target.add(Calendar.MINUTE, safeOffset);
+        target.add(Calendar.MINUTE, effectiveMinutes);
 
         int hour = target.get(Calendar.HOUR_OF_DAY);
         int minute = target.get(Calendar.MINUTE);
@@ -113,8 +115,26 @@ public class SleepCommandController {
     }
 
     public static CommandResult executeSleepAction(Context context, String action, int snoozeMinutes) {
+        return executeSleepAction(context, action, snoozeMinutes, "", "");
+    }
+
+    public static CommandResult executeSleepAction(
+            Context context,
+            String action,
+            int snoozeMinutes,
+            String targetNotifKey,
+            String targetTimeHHmm) {
+        if (WearProtocol.ACTION_STOP_NOISE_AND_ALARM.equals(action)) {
+            return stopNoiseAndAlarm(context, targetNotifKey, targetTimeHHmm);
+        }
+
         if (!SleepAlarmRepository.isSleepInstalled(context)) {
             return new CommandResult(false, context.getString(R.string.err_sleep_not_installed));
+        }
+
+        if (WearProtocol.ACTION_DISMISS_NOTIF.equals(action)) {
+            return SleepNotificationListenerService.dismissSleepNotification(
+                    context, targetNotifKey, targetTimeHHmm, true);
         }
 
         PrefsManager prefs = new PrefsManager(context);
@@ -147,6 +167,26 @@ public class SleepCommandController {
 
         context.sendBroadcast(intent);
         return new CommandResult(true, action);
+    }
+
+    private static CommandResult stopNoiseAndAlarm(
+            Context context, String targetNotifKey, String targetTimeHHmm) {
+        boolean wnStopped = false;
+        if (WhiteNoiseController.isInstalled(context)) {
+            wnStopped = WhiteNoiseController.stopPlayback(context).ok;
+        }
+        boolean sleepInstalled = SleepAlarmRepository.isSleepInstalled(context);
+        if (sleepInstalled) {
+            Intent dismissIntent = new Intent(SleepConstants.ACTION_ALARM_DISMISS_CAPTCHA);
+            dismissIntent.setPackage(SleepConstants.SLEEP_PACKAGE);
+            context.sendBroadcast(dismissIntent);
+            SleepNotificationListenerService.dismissAllRingingOrFirstUpcoming(
+                    context, targetNotifKey, targetTimeHHmm);
+        }
+        if (!wnStopped && !sleepInstalled) {
+            return new CommandResult(false, context.getString(R.string.err_sleep_not_installed));
+        }
+        return new CommandResult(true, context.getString(R.string.toast_stop_noise_and_alarm));
     }
 
     private static String ensureUniqueLabel(Context context, String baseLabel) {

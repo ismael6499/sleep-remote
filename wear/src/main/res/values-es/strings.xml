@@ -7,11 +7,14 @@
     <string name="tile_start_sleep">Iniciar Sueño</string>
     <string name="tile_stop_sleep">Frenar Sueño</string>
     <string name="tile_skip_next">Saltear Próx.</string>
+    <string name="tile_dismiss_notif">Descartar</string>
     <string name="tile_tracking_active">Tracking Activo</string>
     <string name="tile_wn_play">▶ Ruido</string>
     <string name="tile_wn_pause">⏸ Ruido</string>
     <string name="tile_wn_stop">⏹ Frenar</string>
     <string name="tile_wn_sailing">⛵ Barco</string>
+    <string name="tile_wn_vol_down">🔉 -10%</string>
+    <string name="tile_wn_vol_up_fmt">🔊 %1$d%% +</string>
 
     <string name="wear_no_active_alarms">Sin alarmas activas</string>
     <string name="wear_next_alarm_fmt">Próx: %1$s · %2$s</string>
@@ -72,6 +75,14 @@
     <string name="wear_toast_nap_created_with_wn">Siesta +%1$dm (%2$s) + White Noise</string>
     <string name="wear_toast_nap_created_watch">Siesta en reloj +%1$dm (%2$s)</string>
     <string name="wear_toast_nap_created_watch_wn">Siesta en reloj +%1$dm (%2$s) + White Noise</string>
+    <string name="wear_nap_confirm_title">Confirmar Siesta</string>
+    <string name="wear_nap_confirm_msg_fmt">¿Crear siesta +%1$dm para las %2$s (%3$s)?</string>
+    <string name="wear_nap_confirm_msg_wn_fmt">¿Crear siesta +%1$dm para las %2$s (%3$s) + White Noise?</string>
+    <string name="wear_nap_confirm_msg_extra_fmt">¿Crear siesta +%1$dm para las %2$s (%3$s · Sleep %4$s)?</string>
+    <string name="wear_nap_confirm_msg_extra_wn_fmt">¿Crear siesta +%1$dm para las %2$s (%3$s · Sleep %4$s) + White Noise?</string>
+    <string name="wear_nap_confirm_btn">Crear</string>
+    <string name="wear_nap_confirm_inline_fmt">Tocá de nuevo: +%1$dm → %2$s</string>
+    <string name="wear_nap_confirm_inline_wn_fmt">Tocá de nuevo: +%1$dm + Ruido</string>
 
     <string name="symbol_colon">:</string>
     <string name="wear_now_prefix">Ahora:</string>
@@ -112,6 +123,11 @@
     <string name="wear_ctrl_snooze_fmt">Posponer (%1$dm)</string>
     <string name="wear_ctrl_skip_next">Saltear Próxima Alarma</string>
     <string name="wear_ctrl_dismiss">Descartar Alarma</string>
+    <string name="wear_ctrl_dismiss_notif">Descartar Notif.</string>
+    <string name="wear_btn_dismiss_notif_fmt">Descartar (%1$s)</string>
+    <string name="wear_btn_dismiss_notif_multi_fmt">Descartar (%1$d activas)</string>
+    <string name="wear_btn_stop_noise_and_alarm">Frenar Ruido + Alarma</string>
+    <string name="wear_dialog_pick_dismiss_title">Elegir Alarma a Descartar</string>
 
     <string name="wear_toast_syncing">Sincronizando con el celular…</string>
     <string name="wear_toast_track_started">Tracking iniciado</string>
@@ -120,6 +136,10 @@
     <string name="wear_toast_snoozed">Posponer enviado</string>
     <string name="wear_toast_skipped">Próxima alarma salteada</string>
     <string name="wear_toast_dismissed">Descartar enviado</string>
+    <string name="wear_toast_notif_dismissed">Descartar enviado a notificación de Sleep</string>
+    <string name="wear_toast_stop_noise_and_alarm">White Noise y Alarma detenidos</string>
+    <string name="wear_toast_notif_access_missing">Activá el acceso a notificaciones en SleepRemote del celular</string>
+    <string name="wear_toast_no_dismiss_notif">No hay notificación de Descartar activa ahora</string>
 
     <string name="wear_title_white_noise">White Noise</string>
     <string name="wear_wn_home_playing">White Noise: %1$s</string>

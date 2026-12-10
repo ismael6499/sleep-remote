@@ -3,7 +3,46 @@
     <string name="app_name">SleepRemote</string>
     <string name="phone_subtitle">Compañero en el celular para Galaxy Watch 8 Classic y Sleep as Android</string>
 
-    <string name="section_status_permissions">Estado y Permisos</string>
+    <!-- Header & Navigation -->
+    <string name="now_prefix">Ahora:</string>
+    <string name="btn_watch_settings">Reloj</string>
+    <string name="cd_back">Volver</string>
+    <string name="cd_watch_settings">Ajustes del Reloj</string>
+    <string name="title_watch_settings">Ajustes del Reloj</string>
+    <string name="title_create_alarm">Nueva Alarma</string>
+    <string name="nav_home">Inicio</string>
+    <string name="nav_alarms">Alarmas</string>
+    <string name="nav_timers">Timers</string>
+    <string name="nav_noise">Ruido</string>
+    <string name="header_status_tracking">Tracking de sueño activo</string>
+    <string name="header_status_watch_connected">Reloj: %1$s</string>
+    <string name="header_status_watch_waiting">Esperando reloj · Listo</string>
+    <string name="header_status_perms_needed">Faltan permisos en Ajustes del Reloj</string>
+
+    <!-- Home Dashboard -->
+    <string name="home_perm_warning">Faltan permisos de Sleep as Android. Abrí Ajustes del Reloj para otorgarlos.</string>
+    <string name="home_open_settings">Abrir Ajustes del Reloj</string>
+    <string name="home_next_alarm_label">Próxima Alarma</string>
+    <string name="home_no_active_alarms">Sin alarmas activas</string>
+    <string name="home_next_alarm_fmt">%1$s · %2$s</string>
+    <string name="home_next_alarm_in_fmt">Suena en %1$s</string>
+    <string name="home_tracking_hint">Listo para medir sueño</string>
+    <string name="home_btn_view_alarms">Alarmas (%1$d/%2$d)</string>
+    <string name="home_btn_new_alarm">+ Nueva Alarma</string>
+    <string name="home_quick_timers_title">Timers Rápidos</string>
+    <string name="home_see_all">Ver todos</string>
+    <string name="btn_snooze_fmt">Posponer (%1$dm)</string>
+    <string name="btn_dismiss_alarm">Descartar Alarma</string>
+    <string name="btn_dismiss_notif_fmt">Borrar / Descartar (%1$s)</string>
+    <string name="btn_dismiss_notif_multi_fmt">Borrar / Descartar (%1$d activas)</string>
+    <string name="btn_dismiss_notif_short">Descartar Notif.</string>
+    <string name="dialog_pick_dismiss_title">Elegir Alarma a Descartar</string>
+    <string name="btn_enable_notif_dismiss">Permitir Descartar Notif.</string>
+    <string name="btn_stop_noise_and_alarm">Frenar Ruido + Alarma</string>
+    <string name="btn_item_dismiss">Descartar</string>
+
+    <!-- Watch Settings & Diagnostics -->
+    <string name="section_status_permissions">Reloj y Permisos</string>
     <string name="label_sleep_app">Sleep as Android</string>
     <string name="status_checking">Verificando…</string>
     <string name="status_sleep_installed">Instalado (v%1$s)</string>
@@ -18,6 +57,10 @@
     <string name="status_perm_overlay_missing">No concedido — necesario para crear alarmas silenciosas desde el reloj</string>
     <string name="btn_grant_overlay">Permitir inicio en segundo plano</string>
 
+    <string name="label_notif_access_permission">Acceso a Notificaciones (Borrar/Descartar Sleep)</string>
+    <string name="status_perm_notif_missing">No concedido — necesario para presionar Descartar en la notificación de Sleep</string>
+    <string name="btn_grant_notif_access">Permitir acceso a notificaciones</string>
+
     <string name="label_watch_connection">Conexión con el Reloj</string>
     <string name="status_watch_connected">Conectado: %1$s · Última sinc. %2$s</string>
     <string name="status_watch_waiting">Esperando al reloj · Última sinc. %1$s</string>
@@ -26,32 +69,97 @@
     <string name="toast_sync_triggered">Sincronizando estado con el reloj…</string>
 
     <string name="section_intent_api_guide">Guía de Intent API en Sleep as Android</string>
-    <string name="intent_api_guide_body">1. Abrí Sleep as Android.\n2. Andá a Ajustes → Servicios → Automatización.\n3. Activá Intent API para que funcionen los comandos desde el reloj (tracking, posponer, saltear, descartar, alternar).</string>
+    <string name="intent_api_guide_body">1. Abrí Sleep as Android.\n2. Andá a Ajustes → Servicios → Automatización.\n3. Activá Intent API para que funcionen los comandos remotos (tracking, posponer, saltear, descartar, alternar).</string>
     <string name="btn_open_sleep_app">Abrir Sleep as Android</string>
 
-    <string name="section_nap_presets">Presets de Siesta Rápida</string>
-    <string name="nap_presets_hint">Tocá un chip para crear una siesta rápida, o la X para quitarlo. Los cambios se sincronizan con tu reloj.</string>
-    <string name="switch_nap_auto_white_noise">Iniciar White Noise con Siesta Rápida</string>
+    <string name="section_nap_presets">Presets de Timer del Reloj y Posponer</string>
+    <string name="nap_presets_hint">Tocá un chip para activar un timer rápido, o la X para quitarlo. Los cambios se sincronizan con tu reloj.</string>
+    <string name="switch_nap_auto_white_noise">Iniciar White Noise con Timer / Siesta</string>
     <string name="nap_preset_chip_fmt">+%1$dm</string>
     <string name="hint_new_nap_minutes">Minutos (ej. 25)</string>
     <string name="btn_add">Agregar</string>
     <string name="btn_reset">Restablecer</string>
     <string name="toast_invalid_preset">Ingresá minutos entre 1 y 720</string>
+    <string name="dialog_nap_confirm_title">Confirmar Alarma Timer</string>
+    <string name="dialog_nap_confirm_msg_fmt">¿Crear una alarma timer de +%1$dm para las %2$s?</string>
+    <string name="dialog_nap_confirm_msg_wn_fmt">¿Crear alarma timer de +%1$dm para las %2$s e iniciar White Noise?</string>
+    <string name="dialog_nap_confirm_msg_extra_fmt">¿Crear timer de +%1$dm (alarma Sleep a las %2$s, +%3$dm extra)?</string>
+    <string name="dialog_nap_confirm_msg_extra_wn_fmt">¿Crear timer de +%1$dm (alarma Sleep a las %2$s, +%3$dm extra) e iniciar White Noise?</string>
+    <string name="btn_create_nap">Crear</string>
 
-    <string name="label_default_snooze">Duración de Posponer por defecto (desde el reloj)</string>
+    <string name="label_sleep_extra_minutes">Minutos extra en Sleep (Pre-alarma)</string>
+    <string name="hint_sleep_extra_minutes">Se suman a los timers/siestas de Sleep as Android para compensar el volumen bajo previo (0 = exacto, defecto = 1).</string>
+    <string name="sleep_extra_minus">-</string>
+    <string name="sleep_extra_plus">+</string>
+    <string name="sleep_extra_value_pos_fmt">+%1$d min</string>
+    <string name="sleep_extra_value_zero_fmt">%1$d min</string>
+    <string name="dialog_sleep_extra_title">Minutos extra para Sleep (0–30)</string>
+    <string name="hint_sleep_extra_input">Minutos (0 a 30)</string>
+    <string name="toast_invalid_sleep_extra">Ingresá minutos entre 0 y 30</string>
+
+    <string name="label_default_snooze">Duración de Posponer por defecto (Reloj y Celular)</string>
     <string name="snooze_5m">5 min</string>
     <string name="snooze_10m">10 min</string>
     <string name="snooze_15m">15 min</string>
 
-    <string name="section_quick_actions">Controles Rápidos de Sueño</string>
+    <!-- Timers / Naps Tab -->
+    <string name="timers_quick_title">Timers Rápidos</string>
+    <string name="timers_edit_presets">Editar presets</string>
+    <string name="timer_preset_btn_fmt">+%1$d min  →  %2$s</string>
+    <string name="timer_preset_btn_extra_fmt">+%1$d min  →  %2$s (Sleep %3$s)</string>
+    <string name="timers_custom_title">Timer Personalizado</string>
+    <string name="timer_minutes_fmt">%1$d min</string>
+    <string name="timer_rings_at_fmt">Suena a las %1$s</string>
+    <string name="timer_rings_at_extra_fmt">Suena a las %1$s · Sleep %2$s (+%3$dm)</string>
+    <string name="timer_start_btn_fmt">Poner Timer (+%1$d min → %2$s)</string>
+    <string name="timer_start_btn_extra_fmt">Poner Timer (+%1$d min → Sleep %2$s)</string>
+    <string name="timer_custom_label_hint">Etiqueta (opcional, por defecto: Siesta Xm)</string>
+    <string name="timer_step_m15">-15m</string>
+    <string name="timer_step_m5">-5m</string>
+    <string name="timer_step_m1">-1m</string>
+    <string name="timer_step_p1">+1m</string>
+    <string name="timer_step_p5">+5m</string>
+    <string name="timer_step_p15">+15m</string>
+    <string name="dialog_custom_timer_minutes_title">Minutos del Timer</string>
+    <string name="toast_timer_created_fmt">Timer +%1$dm para las %2$s</string>
+    <string name="toast_timer_created_wn_fmt">Timer +%1$dm (%2$s) + White Noise</string>
+    <string name="timer_confirm_inline_fmt">Tocá de nuevo: +%1$dm → %2$s</string>
+    <string name="timer_confirm_inline_wn_fmt">Tocá de nuevo: +%1$dm → %2$s + Ruido</string>
+
+    <!-- Create Alarm Screen -->
+    <string name="create_time_tap_hint">Tocá la hora para elegir, o ajustá abajo</string>
+    <string name="create_hour_minus">-1h</string>
+    <string name="create_hour_plus">+1h</string>
+    <string name="create_min_minus5">-5m</string>
+    <string name="create_min_plus5">+5m</string>
+    <string name="create_min_minus1">-1m</string>
+    <string name="create_min_plus1">+1m</string>
+    <string name="create_symbol_colon">:</string>
+    <string name="create_ring_preview_fmt">Suena a las %1$s · en %2$s</string>
+    <string name="create_repeat_days_optional">Repetir días (opcional)</string>
+    <string name="create_label_preview_fmt">Etiqueta: %1$s (+ #ID)</string>
+    <string name="preset_label_sleep">Sleep</string>
+    <string name="preset_label_work">Trabajo</string>
+    <string name="preset_label_wake">Despertar</string>
+    <string name="btn_custom_label">Otra…</string>
+    <string name="dialog_create_label_title">Etiqueta de alarma</string>
+    <string name="hint_create_label">Ingresar etiqueta</string>
+    <string name="switch_create_vibrate">Vibración</string>
+    <string name="switch_create_start_wn">Iniciar White Noise ahora</string>
+    <string name="switch_create_wn_until_alarm">Apagar White Noise suave a la hora de la alarma</string>
+    <string name="btn_create_alarm_save_fmt">Crear Alarma (%1$s)</string>
+
+    <string name="section_quick_actions">Controles de Sueño</string>
     <string name="btn_start_tracking">Iniciar Tracking</string>
     <string name="btn_start_ideal">Alarma Ideal</string>
     <string name="btn_stop_tracking">Frenar Tracking</string>
     <string name="btn_skip_next">Saltear Próxima</string>
 
     <string name="section_sleep_alarms">Alarmas de Sleep as Android</string>
+    <string name="btn_refresh">Actualizar</string>
     <string name="alarms_empty">No se encontraron alarmas en Sleep as Android.</string>
-    <string name="alarms_need_permission">Otorgá el permiso de lectura arriba para cargar tus alarmas.</string>
+    <string name="alarms_need_permission">Otorgá el permiso de lectura en Ajustes del Reloj para cargar tus alarmas.</string>
+    <string name="alarms_countdown_fmt">en %1$s</string>
     <string name="alarm_no_label">Sin etiqueta</string>
     <string name="alarm_default_id_fmt">Alarma #%1$d</string>
     <string name="alarm_smart_period_fmt">%1$dm Inteligente</string>
@@ -76,16 +184,54 @@
     <string name="day_short_sat">Sáb</string>
     <string name="day_short_sun">Dom</string>
 
+    <string name="duration_hm_fmt">%1$dh %2$dm</string>
+    <string name="duration_h_fmt">%1$dh</string>
+    <string name="duration_m_fmt">%1$dm</string>
+
     <string name="err_sleep_not_installed">Sleep as Android no está instalado en este celular.</string>
     <string name="err_label_required_for_toggle">Sleep requiere una etiqueta no vacía para prender o apagar una alarma remotamente.</string>
+    <string name="err_notif_access_missing">Otorgá acceso a notificaciones a SleepRemote para descartar alarmas de Sleep.</string>
+    <string name="err_notif_listener_connecting">El servicio de notificaciones se está reconectando, probá en un segundo.</string>
+    <string name="err_no_dismiss_notif_active">No hay notificación de Descartar activa en Sleep ahora (sale antes de la alarma).</string>
+    <string name="toast_notif_dismissed">Notificación de alarma Sleep descartada</string>
+    <string name="toast_notif_dismissed_fmt">Alarma Sleep descartada (%1$s)</string>
+    <string name="toast_stop_noise_and_alarm">White Noise y Alarma detenidos</string>
+    <string name="alarms_notif_ready_fmt">Notificación Descartar de Sleep activa: %1$s</string>
+    <string name="alarms_notif_waiting">No hay notificación Descartar de Sleep activa ahora (sale cerca de la hora).</string>
+    <string name="alarms_notif_need_access">Permití el acceso a notificaciones para borrar/descartar alarmas de Sleep desde acá o el reloj.</string>
 
+    <!-- White Noise -->
     <string name="label_white_noise_app">White Noise</string>
     <string name="status_white_noise_installed">Instalado (v%1$s) · %2$s</string>
-    <string name="status_white_noise_missing">No instalado (submenú oculto en el reloj)</string>
+    <string name="status_white_noise_missing">No instalado (pestaña Ruido oculta)</string>
     <string name="status_white_noise_playing">Sonando: %1$s</string>
     <string name="status_white_noise_idle">Listo</string>
+    <string name="section_white_noise">White Noise y Volumen</string>
+    <string name="label_phone_wn_volume_fmt">Volumen del Celular: %1$d%%</string>
+    <string name="btn_wn_play">Play</string>
+    <string name="btn_wn_pause">Pausar</string>
+    <string name="btn_wn_stop">Detener</string>
     <string name="err_white_noise_not_installed">White Noise no está instalado en este celular.</string>
     <string name="err_no_enabled_alarm">No hay ninguna alarma activa en Sleep as Android.</string>
+
+    <string name="wn_not_installed_card">La app White Noise (com.agustin.whitenoise) no está instalada en este celular.</string>
+    <string name="wn_status_paused">Pausado: %1$s</string>
+    <string name="wn_status_stopped">Detenido</string>
+    <string name="wn_timer_active_fmt">Apagado suave: %1$dm · frena a las %2$s</string>
+    <string name="wn_timer_off">Timer: Apagado</string>
+    <string name="wn_timer_section">Timer con Apagado Suave</string>
+    <string name="wn_timer_chip_fmt">%1$dm\n%2$s</string>
+    <string name="wn_timer_btn_off">Off</string>
+    <string name="wn_timer_next_alarm_fmt">Usar próx. alarma (%1$s · %2$dm)</string>
+    <string name="wn_timer_no_alarm">Sin alarma activa</string>
+    <string name="wn_switch_stop_on_dismiss">Frenar White Noise al descartar la alarma</string>
+    <string name="wn_presets_header">Presets</string>
+    <string name="wn_presets_empty">Sin presets cargados aún.</string>
+    <string name="wn_preset_active_fmt">▶ %1$s</string>
+    <string name="wn_preset_custom_fmt">%1$s ★</string>
+    <string name="toast_wn_timer_set_fmt">Apagado suave: %1$dm (frena %2$s)</string>
+    <string name="toast_wn_timer_off">Timer desactivado</string>
+    <string name="toast_wn_preset">Iniciando: %1$s</string>
 
     <string name="wn_preset_sailing_on_sea">Barco en el Mar</string>
     <string name="wn_preset_summer_night">Noche de Verano</string>

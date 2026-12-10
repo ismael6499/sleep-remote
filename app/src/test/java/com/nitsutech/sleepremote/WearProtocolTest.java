@@ -59,4 +59,24 @@ public class WearProtocolTest {
         assertEquals(WearProtocol.TARGET_WATCH_AND_PHONE,
                 WearProtocol.normalizeTargetMode(-1));
     }
+
+    @Test
+    public void computeEffectiveSleepTimerMinutes_addsClampedOffset() {
+        assertEquals(16, WearProtocol.computeEffectiveSleepTimerMinutes(15, 1));
+        assertEquals(15, WearProtocol.computeEffectiveSleepTimerMinutes(15, 0));
+        assertEquals(45, WearProtocol.computeEffectiveSleepTimerMinutes(15, 30));
+        assertEquals(45, WearProtocol.computeEffectiveSleepTimerMinutes(15, 99));
+        assertEquals(15, WearProtocol.computeEffectiveSleepTimerMinutes(15, -3));
+        assertEquals(2, WearProtocol.computeEffectiveSleepTimerMinutes(0, 1));
+    }
+
+    @Test
+    public void extractTimeHHmm_parses24hAnd12hFormats() {
+        assertEquals("18:44", WearProtocol.extractTimeHHmm("Mon 18:44"));
+        assertEquals("08:05", WearProtocol.extractTimeHHmm("8:05"));
+        assertEquals("18:44", WearProtocol.extractTimeHHmm("Mon 6:44 PM"));
+        assertEquals("00:15", WearProtocol.extractTimeHHmm("12:15 a.m."));
+        assertEquals("", WearProtocol.extractTimeHHmm("No time here"));
+        assertEquals("", WearProtocol.extractTimeHHmm("99:99"));
+    }
 }

@@ -60,10 +60,29 @@ public class WatchDataClient {
     }
 
     public static void sendSleepAction(Context context, String action, int snoozeMinutes) {
+        sendSleepAction(context, action, snoozeMinutes, "", "");
+    }
+
+    public static void sendSleepAction(
+            Context context,
+            String action,
+            int snoozeMinutes,
+            String targetNotifKey,
+            String targetTimeHHmm) {
         WearProtocol.SleepActionRequest req = new WearProtocol.SleepActionRequest();
         req.action = action;
         req.snoozeMinutes = snoozeMinutes;
+        req.targetNotifKey = targetNotifKey != null ? targetNotifKey : "";
+        req.targetTimeHHmm = targetTimeHHmm != null ? targetTimeHHmm : "";
         sendToPhoneAsync(context, WearProtocol.PATH_SLEEP_ACTION, GSON.toJson(req).getBytes(StandardCharsets.UTF_8));
+    }
+
+    public static void dismissSleepNotification(Context context, String targetNotifKey, String targetTimeHHmm) {
+        sendSleepAction(context, WearProtocol.ACTION_DISMISS_NOTIF, 10, targetNotifKey, targetTimeHHmm);
+    }
+
+    public static void stopNoiseAndAlarm(Context context) {
+        sendSleepAction(context, WearProtocol.ACTION_STOP_NOISE_AND_ALARM, 10, "", "");
     }
 
     public static void sendWhiteNoiseSimple(Context context, String action) {

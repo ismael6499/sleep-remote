@@ -38,8 +38,12 @@ public class SleepRemoteTileService extends TileService {
     private static final String ID_NAP_2 = "id_nap_2";
     private static final String ID_TRACK_TOGGLE = "id_track_toggle";
     private static final String ID_SKIP_NEXT = "id_skip_next";
+    private static final String ID_DISMISS_NOTIF = "id_dismiss_notif";
     private static final String ID_WN_TOGGLE = "id_wn_toggle";
     private static final String ID_WN_SECONDARY = "id_wn_secondary";
+    private static final String ID_WN_VOL_DOWN = "id_wn_vol_down";
+    private static final String ID_WN_VOL_UP = "id_wn_vol_up";
+    private static volatile long lastTileNapAtMs = 0L;
 
     @NonNull
     @Override
@@ -73,6 +77,9 @@ public class SleepRemoteTileService extends TileService {
         } else if (ID_SKIP_NEXT.equals(clicked)) {
             WatchDataClient.sendSleepAction(this, WearProtocol.ACTION_SKIP_NEXT, state.defaultSnoozeMinutes);
             WatchHapticHelper.pulseConfirm(this);
+        } else if (ID_DISMISS_NOTIF.equals(clicked)) {
+            WatchDataClient.dismissSleepNotification(this, "", "");
+            WatchHapticHelper.pulseConfirm(this);
         } else if (ID_WN_TOGGLE.equals(clicked)) {
             boolean nextPlaying = !state.whiteNoisePlaying;
             state.whiteNoisePlaying = nextPlaying;
@@ -97,10 +104,22 @@ public class SleepRemoteTileService extends TileService {
                 WatchDataClient.playWhiteNoisePreset(this, "sailing_on_sea");
             }
             WatchHapticHelper.pulseConfirm(this);
+        } else if (ID_WN_VOL_DOWN.equals(clicked)) {
+            state.whiteNoiseMasterVolume = Math.max(0, state.whiteNoiseMasterVolume - 10);
+            prefs.saveState(state);
+            WatchDataClient.adjustWhiteNoiseVolume(this, -10);
+            WatchHapticHelper.pulseTap(this);
+        } else if (ID_WN_VOL_UP.equals(clicked)) {
+            state.whiteNoiseMasterVolume = Math.min(100, state.whiteNoiseMasterVolume + 10);
+            prefs.saveState(state);
+            WatchDataClient.adjustWhiteNoiseVolume(this, 10);
+            WatchHapticHelper.pulseTap(this);
         }
 
         String headerText = buildHeaderSummary(state);
-        float rowGap = state.whiteNoiseInstalled ? 4f : 6f;
+        boolean wnActiveForSpacing = state.whiteNoiseInstalled
+                && (state.whiteNoisePlaying || state.whiteNoiseHasActiveTracks);
+        float rowGap = wnActiveForSpacing ? 3f : (state.whiteNoiseInstalled ? 4f : 6f);
 
         LayoutElementBuilders.Column.Builder rootBuilder = new LayoutElementBuilders.Column.Builder()
                 .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
@@ -130,9 +149,11 @@ public class SleepRemoteTileService extends TileService {
                         ))
                         .addContent(hSpacer(6f))
                         .addContent(buildTileButton(
-                                ID_SKIP_NEXT,
-                                getString(R.string.tile_skip_next),
-                                0xFF37474F
+                                state.sleepDismissNotifAvailable ? ID_DISMISS_NOTIF : ID_SKIP_NEXT,
+                                state.sleepDismissNotifAvailable
+                                        ? getString(R.string.tile_dismiss_notif)
+                                        : getString(R.string.tile_skip_next),
+                                state.sleepDismissNotifAvailable ? 0xFFC62828 : 0xFF37474F
                         ))
                         .build());
 
@@ -157,6 +178,23 @@ public class SleepRemoteTileService extends TileService {
                                     wnActive ? 0xFFC62828 : 0xFF1565C0
                             ))
                             .build());
+            if (wnActive) {
+                rootBuilder
+                        .addContent(spacer(rowGap))
+                        .addContent(new LayoutElementBuilders.Row.Builder()
+                                .addContent(buildTileButton(
+                                        ID_WN_VOL_DOWN,
+                                        getString(R.string.tile_wn_vol_down),
+                                        0xFF37474F
+                                ))
+                                .addContent(hSpacer(6f))
+                                .addContent(buildTileButton(
+                                        ID_WN_VOL_UP,
+                                        getString(R.string.tile_wn_vol_up_fmt, state.whiteNoiseMasterVolume),
+                                        0xFF00838F
+                                ))
+                                .build());
+            }
         }
 
         LayoutElementBuilders.Column root = rootBuilder
@@ -184,6 +222,11 @@ public class SleepRemoteTileService extends TileService {
     }
 
     private void triggerTileNap(WatchPrefsManager prefs, WearProtocol.StatePayload state, int mins) {
+        long nowMs = System.currentTimeMillis();
+        if (nowMs - lastTileNapAtMs < 1500L) {
+            return;
+        }
+        lastTileNapAtMs = nowMs;
         String label = getString(R.string.nap_alarm_label_fmt, mins);
         boolean withWn = state.whiteNoiseInstalled && state.autoWhiteNoiseOnNap;
         if (withWn) {

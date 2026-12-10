@@ -15,9 +15,10 @@ Native **Android + Wear OS** remote controller for **Sleep as Android** (`com.ur
 - **Wear Navigation**: `windowSwipeToDismiss=false`, `SwipeDismissFrameLayout` only on root, physical rotating bezel scrolling, and full screen back-stack.
 
 ### Phone Companion (`:app`)
-- **Permission & Setup Checker**: Verifies Sleep as Android installation, `com.urbandroid.sleep.READ` runtime permission, `SYSTEM_ALERT_WINDOW` (for background silent `SET_ALARM`), and includes an Intent API setup guide.
-- **Configurable Presets**: Customize quick nap durations and default Watch snooze duration with automatic Data Layer sync.
-- **Alarm Overview & Local Aliases**: View, toggle, and assign local display aliases for synced Sleep as Android alarms.
+- **Watch-Adapted Mobile Dashboard**: Bottom-navigated mobile interface (`Home`, `Alarms`, `Timers`, `Noise`) with live clock (`Now: HH:mm`), Next Alarm hero card with countdown, live White Noise mini-player, and full Sleep Controls (`Start Tracking`, `Ideal Alarm`, `Stop Tracking`, `Snooze`, `Skip Next`, `Dismiss`).
+- **Alarm Creator & Quick Timers with Exact Ring Time**: Dedicated `New Alarm` screen (repeat days, labels, vibration, optional White Noise auto-start & fade-out at alarm time) and `Timers` tab with 1-tap presets + custom timer picker that always display both duration and exact clock ring time (`+25 min → HH:mm`).
+- **Full White Noise Remote**: Play/Pause/Stop, media volume slider, preset browser, `Stop on alarm dismiss` toggle, and auto fade-out timers (`15m`–`90m` with exact stop times + `Use next alarm`).
+- **Dedicated Watch Settings Section**: Separate `Watch Settings` screen (with `OnBackPressedDispatcher` back-stack) housing Watch connection/sync, Sleep as Android & White Noise install checks, `com.urbandroid.sleep.READ` and `SYSTEM_ALERT_WINDOW` permissions, Intent API setup guide, configurable Watch timer presets, and default snooze duration.
 - **Full Localization**: English default (`values/strings.xml`) and Spanish (`values-es/strings.xml`) with zero hardcoded layout strings.
 
 ## Architecture

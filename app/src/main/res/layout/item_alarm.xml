@@ -40,6 +40,25 @@
             android:textSize="12sp" />
     </LinearLayout>
 
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btn_item_alarm_dismiss"
+        android:layout_width="wrap_content"
+        android:layout_height="34dp"
+        android:layout_marginEnd="8dp"
+        android:background="@drawable/bg_pill"
+        android:backgroundTint="@color/sr_danger"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:stateListAnimator="@null"
+        android:text="@string/btn_item_dismiss"
+        android:textAllCaps="false"
+        android:textColor="@color/sr_text"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
     <androidx.appcompat.widget.SwitchCompat
         android:id="@+id/sw_item_alarm_enabled"
         android:layout_width="wrap_content"

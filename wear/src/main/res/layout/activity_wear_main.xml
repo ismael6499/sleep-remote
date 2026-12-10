@@ -92,6 +92,26 @@
                         android:text="@string/wear_status_waiting_sync"
                         android:textColor="@color/wear_text_muted"
                         android:textSize="11sp" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btn_wear_home_dismiss_notif"
+                        android:layout_width="match_parent"
+                        android:layout_height="36dp"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/bg_wear_pill"
+                        android:backgroundTint="@color/wear_red"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:minHeight="0dp"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
+                        android:stateListAnimator="@null"
+                        android:text="@string/wear_ctrl_dismiss_notif"
+                        android:textAllCaps="false"
+                        android:textColor="@color/wear_text"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -160,6 +180,40 @@
                             android:textSize="11sp"
                             android:textStyle="bold" />
                     </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_home_wn_volume"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/wear_wn_volume_label"
+                        android:textColor="@color/wear_text_muted"
+                        android:textSize="11sp" />
+
+                    <com.nitsutech.sleepremote.ui.HorizontalSliderView
+                        android:id="@+id/slider_home_wn_volume"
+                        android:layout_width="match_parent"
+                        android:layout_height="38dp"
+                        android:layout_marginTop="4dp" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btn_home_wn_stop_all"
+                        android:layout_width="match_parent"
+                        android:layout_height="36dp"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/bg_wear_pill"
+                        android:backgroundTint="@color/wear_red"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:minHeight="0dp"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
+                        android:stateListAnimator="@null"
+                        android:text="@string/wear_btn_stop_noise_and_alarm"
+                        android:textAllCaps="false"
+                        android:textColor="@color/wear_text"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
 
                 <androidx.appcompat.widget.AppCompatButton
@@ -412,6 +466,30 @@
                     android:textSize="11sp"
                     android:textStyle="bold"
                     android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/layout_nap_wn_volume"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/tv_nap_wn_volume"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/wear_wn_volume_label"
+                        android:textColor="@color/wear_text_muted"
+                        android:textSize="11sp" />
+
+                    <com.nitsutech.sleepremote.ui.HorizontalSliderView
+                        android:id="@+id/slider_nap_wn_volume"
+                        android:layout_width="match_parent"
+                        android:layout_height="38dp"
+                        android:layout_marginTop="4dp" />
+                </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -1111,6 +1189,44 @@
                     android:minHeight="0dp"
                     android:stateListAnimator="@null"
                     android:text="@string/wear_ctrl_dismiss"
+                    android:textAllCaps="false"
+                    android:textColor="@color/wear_text"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btn_ctrl_dismiss_notif"
+                    android:layout_width="match_parent"
+                    android:layout_height="46dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_wear_pill"
+                    android:backgroundTint="@color/wear_card_active"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:minHeight="0dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:stateListAnimator="@null"
+                    android:text="@string/wear_ctrl_dismiss_notif"
+                    android:textAllCaps="false"
+                    android:textColor="@color/wear_text"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btn_ctrl_stop_noise_alarm"
+                    android:layout_width="match_parent"
+                    android:layout_height="46dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_wear_pill"
+                    android:backgroundTint="@color/wear_red"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:minHeight="0dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:stateListAnimator="@null"
+                    android:text="@string/wear_btn_stop_noise_and_alarm"
                     android:textAllCaps="false"
                     android:textColor="@color/wear_text"
                     android:textSize="13sp"

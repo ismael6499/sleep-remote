@@ -4,7 +4,10 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Shared Wearable Data Layer contract between Phone (:app) and Galaxy Watch (:wear).
@@ -31,6 +34,8 @@ public final class WearProtocol {
     public static final String ACTION_SNOOZE = "SNOOZE";
     public static final String ACTION_SKIP_NEXT = "SKIP_NEXT";
     public static final String ACTION_DISMISS = "DISMISS";
+    public static final String ACTION_DISMISS_NOTIF = "DISMISS_NOTIF";
+    public static final String ACTION_STOP_NOISE_AND_ALARM = "STOP_NOISE_AND_ALARM";
 
     public static final String WN_ACTION_PLAY = "WN_PLAY";
     public static final String WN_ACTION_PAUSE = "WN_PAUSE";
@@ -55,6 +60,12 @@ public final class WearProtocol {
             return mode;
         }
         return TARGET_WATCH_AND_PHONE;
+    }
+
+    public static int computeEffectiveSleepTimerMinutes(int requestedMinutes, int extraMinutes) {
+        int safeReq = Math.max(1, Math.min(720, requestedMinutes));
+        int safeExtra = Math.max(0, Math.min(30, extraMinutes));
+        return safeReq + safeExtra;
     }
 
     public static final int BIT_MON = 1;
@@ -91,11 +102,19 @@ public final class WearProtocol {
         public String label = "";
     }
 
+    public static class SleepDismissNotifDto {
+        public String key = "";
+        public String summary = "";
+        public String timeHHmm = "";
+        public String channelId = "";
+    }
+
     public static class StatePayload {
         public List<AlarmDto> alarms = new ArrayList<>();
         public List<Integer> napPresets = new ArrayList<>();
         public Map<Long, String> alarmAliases = new HashMap<>();
         public int defaultSnoozeMinutes = 10;
+        public int sleepExtraMinutes = 1;
         public boolean sleepInstalled;
         public String sleepVersion = "";
         public boolean readPermissionGranted;
@@ -118,6 +137,10 @@ public final class WearProtocol {
         public String lastWhiteNoisePresetId = "sailing_on_sea";
         public long nextAlarmTimeMs;
         public String nextAlarmLabel = "";
+        public boolean notificationAccessGranted;
+        public boolean sleepDismissNotifAvailable;
+        public String sleepDismissNotifText = "";
+        public List<SleepDismissNotifDto> sleepDismissNotifs = new ArrayList<>();
         public List<WhiteNoisePresetDto> whiteNoisePresets = new ArrayList<>();
     }
 
@@ -159,6 +182,8 @@ public final class WearProtocol {
     public static class SleepActionRequest {
         public String action = "";
         public int snoozeMinutes = 10;
+        public String targetNotifKey = "";
+        public String targetTimeHHmm = "";
     }
 
     public static class ActionResultPayload {
@@ -207,6 +232,33 @@ public final class WearProtocol {
             }
         }
         return candidate.getTimeInMillis();
+    }
+
+    private static final Pattern TIME_HHMM_PATTERN =
+            Pattern.compile("\\b(\\d{1,2}):(\\d{2})(?:\\s*([aApP])\\.?\\s*[mM]\\.?)?\\b");
+
+    public static String extractTimeHHmm(String text) {
+        if (text == null || text.isEmpty()) return "";
+        Matcher m = TIME_HHMM_PATTERN.matcher(text);
+        if (!m.find()) return "";
+        try {
+            int hour = Integer.parseInt(m.group(1));
+            int minute = Integer.parseInt(m.group(2));
+            String ampm = m.group(3);
+            if (ampm != null) {
+                if ("p".equalsIgnoreCase(ampm) && hour < 12) {
+                    hour += 12;
+                } else if ("a".equalsIgnoreCase(ampm) && hour == 12) {
+                    hour = 0;
+                }
+            }
+            if (hour < 0 || hour > 23 || minute < 0 || minute > 59) {
+                return "";
+            }
+            return String.format(Locale.US, "%02d:%02d", hour, minute);
+        } catch (NumberFormatException e) {
+            return "";
+        }
     }
 
     private static int calendarDayToBit(int calendarDayOfWeek) {

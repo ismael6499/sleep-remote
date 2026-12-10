@@ -12,6 +12,7 @@ import com.google.android.gms.wearable.Wearable;
 import com.google.gson.Gson;
 import com.nitsutech.sleepremote.data.PrefsManager;
 import com.nitsutech.sleepremote.sleep.SleepAlarmRepository;
+import com.nitsutech.sleepremote.sleep.SleepNotificationListenerService;
 import com.nitsutech.sleepremote.whitenoise.WhiteNoiseController;
 
 import java.nio.charset.StandardCharsets;
@@ -52,10 +53,17 @@ public class WearDataLayerManager {
         state.napPresets = prefs.getNapPresets();
         state.alarmAliases = prefs.getAlarmAliases();
         state.defaultSnoozeMinutes = prefs.getDefaultSnoozeMinutes();
+        state.sleepExtraMinutes = prefs.getSleepExtraMinutes();
         state.sleepInstalled = SleepAlarmRepository.isSleepInstalled(context);
         state.sleepVersion = SleepAlarmRepository.getSleepVersionName(context);
         state.readPermissionGranted = SleepAlarmRepository.hasSleepReadPermission(context);
         state.overlayPermissionGranted = SleepAlarmRepository.hasOverlayPermission(context);
+        state.notificationAccessGranted = SleepNotificationListenerService.isNotificationAccessEnabled(context);
+        SleepNotificationListenerService.Snapshot dismissSnap =
+                SleepNotificationListenerService.getLatestSnapshot(context);
+        state.sleepDismissNotifAvailable = dismissSnap.available;
+        state.sleepDismissNotifText = dismissSnap.summaryText;
+        state.sleepDismissNotifs = dismissSnap.items;
         state.trackingActive = prefs.isTrackingActive();
         state.stopWhiteNoiseOnDismiss = prefs.isStopWhiteNoiseOnDismiss();
         state.autoWhiteNoiseOnNap = prefs.isAutoWhiteNoiseOnNap();

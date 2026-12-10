@@ -33,6 +33,9 @@ public class PrefsManager {
     private static final String KEY_LAST_WN_PRESET_ID = "last_wn_preset_id";
     private static final String KEY_ARMED_ALARM_ID = "armed_next_alarm_id";
     private static final String KEY_ARMED_ALARM_TIME = "armed_next_alarm_time";
+    private static final String KEY_SLEEP_EXTRA_MINUTES = "sleep_extra_minutes";
+
+    private static final int DEFAULT_SLEEP_EXTRA_MINUTES = 1;
 
     private static final List<Integer> DEFAULT_NAPS = Arrays.asList(20, 30, 45, 60, 90);
     private static final Gson GSON = new Gson();
@@ -97,6 +100,16 @@ public class PrefsManager {
     public void setDefaultSnoozeMinutes(int minutes) {
         int clamped = Math.max(1, Math.min(60, minutes));
         prefs.edit().putInt(KEY_SNOOZE_MINUTES, clamped).apply();
+    }
+
+    public int getSleepExtraMinutes() {
+        int val = prefs.getInt(KEY_SLEEP_EXTRA_MINUTES, DEFAULT_SLEEP_EXTRA_MINUTES);
+        return Math.max(0, Math.min(30, val));
+    }
+
+    public void setSleepExtraMinutes(int minutes) {
+        int clamped = Math.max(0, Math.min(30, minutes));
+        prefs.edit().putInt(KEY_SLEEP_EXTRA_MINUTES, clamped).apply();
     }
 
     public long getLastSyncMs() {
